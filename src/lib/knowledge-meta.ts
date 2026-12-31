@@ -15,7 +15,23 @@ export const KNOWLEDGE_TYPE_LABEL: Record<KnowledgeType, string> = {
   TEMPLATE: "Template",
 };
 
-export const KNOWLEDGE_TYPES = Object.keys(KNOWLEDGE_TYPE_LABEL) as KnowledgeType[];
+/**
+ * Types nobody picks anymore: prompts are skills, and solutions and templates
+ * are ordinary documents. The API still accepts them and files them here.
+ */
+const RETIRED_TYPES: Partial<Record<KnowledgeType, KnowledgeType>> = {
+  PROMPT: "SKILL",
+  SOLUTION: "DOC",
+  TEMPLATE: "DOC",
+};
+
+export function currentType(type: KnowledgeType): KnowledgeType {
+  return RETIRED_TYPES[type] ?? type;
+}
+
+export const KNOWLEDGE_TYPES = (Object.keys(KNOWLEDGE_TYPE_LABEL) as KnowledgeType[]).filter(
+  (type) => !(type in RETIRED_TYPES),
+);
 
 /** Types that have their own page in the Central. The rest stays in Conhecimento. */
 export const COLLECTIONS: {
@@ -29,15 +45,8 @@ export const COLLECTIONS: {
     slug: "skills",
     label: "Skills",
     type: "SKILL",
-    hint: "Instruções prontas para a IA repetir uma tarefa do mesmo jeito.",
-    placeholder: "Quando usar, passo a passo e regras da skill",
-  },
-  {
-    slug: "prompts",
-    label: "Prompts",
-    type: "PROMPT",
-    hint: "Prompts testados, prontos para copiar.",
-    placeholder: "Cole o prompt completo",
+    hint: "Skills e prompts prontos para a IA repetir uma tarefa do mesmo jeito.",
+    placeholder: "Cole o prompt ou descreva quando usar, passo a passo e regras",
   },
   {
     slug: "agentes",
@@ -45,20 +54,6 @@ export const COLLECTIONS: {
     type: "AGENT",
     hint: "Ficha de cada agente: instruções, ferramentas e versão atual.",
     placeholder: "Objetivo, instruções, ferramentas e versão atual",
-  },
-  {
-    slug: "solucoes",
-    label: "Soluções",
-    type: "SOLUTION",
-    hint: "Problemas já resolvidos, para ninguém quebrar a cabeça duas vezes.",
-    placeholder: "O que aconteceu, a causa e como resolver",
-  },
-  {
-    slug: "templates",
-    label: "Templates",
-    type: "TEMPLATE",
-    hint: "Modelos de proposta, briefing, relatório e mensagem.",
-    placeholder: "Cole o modelo",
   },
   {
     slug: "links",

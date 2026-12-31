@@ -11,10 +11,7 @@ import {
   Bot,
   Settings,
   Sparkles,
-  MessageSquareText,
   BotMessageSquare,
-  Lightbulb,
-  FileText,
   Link2,
 } from "lucide-react";
 
@@ -44,11 +41,8 @@ export const LEFTOVER_NAV_ITEMS: NavItem[] = [
 export const CENTRAL_NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Visão Geral", icon: LayoutDashboard },
   { href: "/skills", label: "Skills", icon: Sparkles },
-  { href: "/prompts", label: "Prompts", icon: MessageSquareText },
   { href: "/biblioteca", label: "Biblioteca", icon: LibraryBig },
   { href: "/agentes", label: "Agentes de IA", icon: BotMessageSquare },
-  { href: "/solucoes", label: "Soluções", icon: Lightbulb },
-  { href: "/templates", label: "Templates", icon: FileText },
   { href: "/links", label: "Links úteis", icon: Link2 },
   { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
   { href: "/atividade", label: "Atividade", icon: Activity },

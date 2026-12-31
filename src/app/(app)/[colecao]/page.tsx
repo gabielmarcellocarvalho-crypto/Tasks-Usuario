@@ -3,7 +3,7 @@ import { getContext } from "@/lib/auth";
 import { KnowledgeList } from "@/components/knowledge/knowledge-list";
 import { COLLECTIONS, KNOWLEDGE_TYPE_LABEL } from "@/lib/knowledge-meta";
 
-// The Central's collections: /skills, /prompts, /agentes, /solucoes, ...
+// The Central's collections: /skills, /agentes, /links
 export default async function ColecaoPage({
   params,
   searchParams,

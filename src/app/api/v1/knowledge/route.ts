@@ -3,6 +3,7 @@ import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
+import { currentType } from "@/lib/knowledge-meta";
 import { KnowledgeType } from "@/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   if (type && !Object.hasOwn(KnowledgeType, type)) return badRequest("Tipo inválido.");
 
   const items = await db.knowledgeItem.findMany({
-    where: { type: (type as KnowledgeType) ?? undefined },
+    where: { type: type ? currentType(type as KnowledgeType) : undefined },
     orderBy: { updatedAt: "desc" },
   });
   return NextResponse.json({ knowledge: items });
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
 const createSchema = z.object({
   title: z.string().trim().min(1).max(200),
   content: z.string().max(50000).optional(),
-  type: z.nativeEnum(KnowledgeType).optional(),
+  type: z.nativeEnum(KnowledgeType).transform(currentType).optional(),
   tags: z.array(z.string().trim().min(1)).optional(),
 });
 

@@ -13,12 +13,12 @@ export default async function ConhecimentoPage({
   if (!central && !(await getLeftovers()).includes("/conhecimento")) redirect("/");
   const { q } = await searchParams;
 
-  // In the Central, skills, prompts, links etc. have pages of their own.
+  // In the Central, skills, agents and links have pages of their own.
   return (
     <KnowledgeList
       q={q}
       type={central ? { notIn: COLLECTION_TYPES } : undefined}
-      empty="Nenhum documento ainda. Guarde processos, prompts e anotações aqui."
+      empty="Nenhum documento ainda. Guarde processos, documentos e anotações aqui."
     />
   );
 }

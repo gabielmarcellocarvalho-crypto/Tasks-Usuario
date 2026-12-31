@@ -3,6 +3,7 @@ import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest, notFound } from "@/lib/api-response";
+import { currentType } from "@/lib/knowledge-meta";
 import { KnowledgeType } from "@/generated/prisma/client";
 
 // Strict, so a misspelled field is reported instead of silently ignored —
@@ -11,7 +12,7 @@ const updateSchema = z
   .strictObject({
     title: z.string().trim().min(1).max(200).optional(),
     content: z.string().max(50000).optional(),
-    type: z.nativeEnum(KnowledgeType).optional(),
+    type: z.nativeEnum(KnowledgeType).transform(currentType).optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
   })
   .refine((data) => Object.values(data).some((value) => value !== undefined), {
