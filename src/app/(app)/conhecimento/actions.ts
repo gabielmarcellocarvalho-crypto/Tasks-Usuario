@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/auth";
 import { z } from "zod";
-import { CENTRAL, forSpace } from "@/lib/db";
+import { CENTRAL } from "@/lib/db";
 import { COLLECTIONS } from "@/lib/knowledge-meta";
 import { logActivity } from "@/lib/activity";
 import { KnowledgeType } from "@/generated/prisma/client";
@@ -105,28 +105,9 @@ export async function deleteKnowledgeItem(id: string) {
   if (item.projectId) revalidatePath(`/projetos/${item.projectId}`);
 }
 
-/** Copies a private document to the shared Central. The original stays as it is. */
-export async function sendKnowledgeToCentral(id: string) {
-  const { db, actor } = await getContext({ privateOnly: true });
-  const source = await db.knowledgeItem.findUniqueOrThrow({ where: { id } });
-
-  const central = forSpace(CENTRAL);
-  const item = await central.knowledgeItem.create({
-    data: {
-      title: source.title,
-      content: source.content,
-      type: source.type,
-      tags: source.tags,
-      links: source.links,
-    },
-  });
-  await logActivity(
-    { db: central, actor },
-    {
-      type: "knowledge.created",
-      title: `Documento enviado para a Central: ${item.title}`,
-      entityType: "knowledge",
-      entityId: item.id,
-    },
-  );
+/** Moves a private document to the Central. Projects are private, so it is unlinked. */
+export async function moveKnowledgeToCentral(id: string) {
+  const { db } = await getContext({ privateOnly: true });
+  await db.knowledgeItem.update({ where: { id }, data: { space: CENTRAL, projectId: null } });
+  revalidatePath("/", "layout");
 }

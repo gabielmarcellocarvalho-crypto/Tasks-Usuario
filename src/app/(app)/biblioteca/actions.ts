@@ -3,16 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getContext, requireUser } from "@/lib/auth";
 import { z } from "zod";
-import { CENTRAL, forSpace } from "@/lib/db";
+import { MAX_CODE_CHARS, saveCodeVersion } from "@/lib/components";
+import { CENTRAL } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { imageToDataUrl } from "@/lib/upload";
 import { ComponentKind } from "@/generated/prisma/client";
-
-// Full pages and templates routinely run past 100k characters; the old 50k
-// cap rejected them with a raw ZodError. The ceiling now exists only to keep a
-// runaway paste from reaching Postgres, and it is reported as a readable
-// message instead of a thrown error.
-const MAX_CODE_CHARS = 2_000_000;
 
 export type ComponentActionResult = { ok: true } | { ok: false; error: string };
 
@@ -144,13 +139,6 @@ async function updateComponentInner(formData: FormData) {
   const { db } = ctx;
   const parsed = updateComponentSchema.parse({ ...readFields(formData), id: formData.get("id") });
 
-  const existing = await db.component.findUniqueOrThrow({
-    where: { id: parsed.id },
-    include: { versions: { where: { isCurrent: true }, take: 1 } },
-  });
-  const currentVersion = existing.versions[0];
-  const codeChanged = !!parsed.code && parsed.code !== currentVersion?.code;
-
   const previewImage = formData.get("previewImage");
   const previewUrl =
     previewImage instanceof File && previewImage.size > 0
@@ -172,27 +160,7 @@ async function updateComponentInner(formData: FormData) {
     },
   });
 
-  if (codeChanged) {
-    // Bumping the version instead of overwriting keeps the code history
-    // intact (spec section 26) — every save with changed code is a new,
-    // retrievable version rather than a silent overwrite.
-    const nextVersion = ((parseFloat(currentVersion?.version ?? "0") || 0) + 1).toFixed(1);
-    await db.$transaction([
-      db.componentVersion.updateMany({
-        where: { componentId: parsed.id, isCurrent: true },
-        data: { isCurrent: false },
-      }),
-      db.componentVersion.create({
-        data: {
-          componentId: parsed.id,
-          version: nextVersion,
-          code: parsed.code!,
-          language: parsed.language,
-          isCurrent: true,
-        },
-      }),
-    ]);
-  }
+  if (parsed.code) await saveCodeVersion(db, parsed.id, parsed.code, parsed.language);
 
   await logActivity(ctx, {
     type: "component.updated",
@@ -241,46 +209,9 @@ export async function getComponentCode(componentId: string) {
   });
 }
 
-/** Copies a component (current version) to the shared Central. */
-export async function sendComponentToCentral(id: string) {
-  const { db, actor } = await getContext({ privateOnly: true });
-  const source = await db.component.findUniqueOrThrow({
-    where: { id },
-    include: { versions: { where: { isCurrent: true }, take: 1 } },
-  });
-  const version = source.versions[0];
-
-  const central = forSpace(CENTRAL);
-  const component = await central.component.create({
-    data: {
-      name: source.name,
-      kind: source.kind,
-      category: source.category,
-      technology: source.technology,
-      tags: source.tags,
-      description: source.description,
-      origin: source.origin,
-      originUrl: source.originUrl,
-      previewUrl: source.previewUrl,
-      versions: version
-        ? {
-            create: {
-              version: "1.0",
-              code: version.code,
-              language: version.language,
-              isCurrent: true,
-            },
-          }
-        : undefined,
-    },
-  });
-  await logActivity(
-    { db: central, actor },
-    {
-      type: "component.created",
-      title: `Componente enviado para a Central: ${component.name}`,
-      entityType: "component",
-      entityId: component.id,
-    },
-  );
+/** Moves a private component, with its versions and image, to the Central. */
+export async function moveComponentToCentral(id: string) {
+  const { db } = await getContext({ privateOnly: true });
+  await db.component.update({ where: { id }, data: { space: CENTRAL } });
+  revalidatePath("/", "layout");
 }

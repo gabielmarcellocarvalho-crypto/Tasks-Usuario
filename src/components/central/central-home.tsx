@@ -47,7 +47,7 @@ export async function CentralHome() {
           <h2 className="text-sm font-semibold">Atualizados recentemente</h2>
           {recent.length === 0 ? (
             <div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-              A Central está vazia. Adicione algo aqui ou envie um card do seu espaço.
+              A Central está vazia. Adicione algo aqui para os dois usarem.
             </div>
           ) : (
             <ul className="flex flex-col gap-1.5">

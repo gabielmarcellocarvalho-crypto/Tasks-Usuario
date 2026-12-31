@@ -3,7 +3,7 @@ import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized } from "@/lib/api-response";
 
 export async function GET(req: NextRequest) {
-  const ctx = await authenticateApiRequest(req, { central: true });
+  const ctx = await authenticateApiRequest(req, { central: "optional" });
   if (!ctx) return unauthorized();
   const { db } = ctx;
 

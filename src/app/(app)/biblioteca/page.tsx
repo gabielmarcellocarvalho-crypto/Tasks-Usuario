@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getContext } from "@/lib/auth";
+import { getLeftovers } from "@/lib/private-library";
 import { Badge } from "@/components/ui/badge";
 import { CreateComponentDialog } from "@/components/library/create-component-dialog";
 import { ComponentCard } from "@/components/library/component-card";
@@ -11,6 +13,7 @@ export default async function BibliotecaPage({
   searchParams: Promise<{ favoritos?: string; categoria?: string }>;
 }) {
   const { db, central } = await getContext();
+  if (!central && !(await getLeftovers()).includes("/biblioteca")) redirect("/");
   const { favoritos, categoria } = await searchParams;
 
   const components = await db.component.findMany({
@@ -41,7 +44,7 @@ export default async function BibliotecaPage({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{components.length} itens</p>
-        <CreateComponentDialog />
+        {central ? <CreateComponentDialog /> : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">

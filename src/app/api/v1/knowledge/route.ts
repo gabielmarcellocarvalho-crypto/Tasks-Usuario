@@ -6,11 +6,17 @@ import { unauthorized, badRequest } from "@/lib/api-response";
 import { KnowledgeType } from "@/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
-  const ctx = await authenticateApiRequest(req, { central: true });
+  const ctx = await authenticateApiRequest(req, { central: "always" });
   if (!ctx) return unauthorized();
   const { db } = ctx;
 
-  const items = await db.knowledgeItem.findMany({ orderBy: { updatedAt: "desc" } });
+  const type = req.nextUrl.searchParams.get("type");
+  if (type && !Object.hasOwn(KnowledgeType, type)) return badRequest("Tipo inválido.");
+
+  const items = await db.knowledgeItem.findMany({
+    where: { type: (type as KnowledgeType) ?? undefined },
+    orderBy: { updatedAt: "desc" },
+  });
   return NextResponse.json({ knowledge: items });
 }
 
@@ -18,11 +24,11 @@ const createSchema = z.object({
   title: z.string().trim().min(1).max(200),
   content: z.string().max(50000).optional(),
   type: z.nativeEnum(KnowledgeType).optional(),
-  projectId: z.string().optional(),
+  tags: z.array(z.string().trim().min(1)).optional(),
 });
 
 export async function POST(req: NextRequest) {
-  const ctx = await authenticateApiRequest(req, { central: true });
+  const ctx = await authenticateApiRequest(req, { central: "always" });
   if (!ctx) return unauthorized();
   const { db } = ctx;
 
@@ -31,7 +37,11 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return badRequest(parsed.error.message);
 
   const item = await db.knowledgeItem.create({
-    data: { ...parsed.data, content: parsed.data.content ?? "" },
+    data: {
+      ...parsed.data,
+      content: parsed.data.content ?? "",
+      tags: JSON.stringify(parsed.data.tags ?? []),
+    },
   });
 
   await logActivity(ctx, {
@@ -39,7 +49,6 @@ export async function POST(req: NextRequest) {
     title: `Documento criado via Hermes: ${item.title}`,
     entityType: "knowledge",
     entityId: item.id,
-    projectId: item.projectId,
   });
 
   return NextResponse.json({ knowledge: item }, { status: 201 });

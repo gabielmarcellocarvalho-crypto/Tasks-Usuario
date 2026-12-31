@@ -34,8 +34,6 @@ const QUICK_LINKS = [
   { label: "Novo projeto", href: "/projetos?create=1" },
   { label: "Novo prazo", href: "/monitor?create=1" },
   { label: "Nova integração", href: "/integracoes?create=1" },
-  { label: "Novo componente", href: "/biblioteca?create=1" },
-  { label: "Novo documento", href: "/conhecimento?create=1" },
 ];
 
 export function QuickCreate() {

@@ -13,14 +13,13 @@ const updateSchema = z
     content: z.string().max(50000).optional(),
     type: z.nativeEnum(KnowledgeType).optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
-    projectId: z.string().min(1).nullable().optional(),
   })
   .refine((data) => Object.values(data).some((value) => value !== undefined), {
-    message: "Envie ao menos um campo: title, content, type, tags ou projectId.",
+    message: "Envie ao menos um campo: title, content, type ou tags.",
   });
 
 export async function GET(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
-  const ctx = await authenticateApiRequest(req, { central: true });
+  const ctx = await authenticateApiRequest(req, { central: "always" });
   if (!ctx) return unauthorized();
   const { db } = ctx;
 
@@ -33,7 +32,7 @@ export async function GET(req: NextRequest, route: RouteContext<"/api/v1/knowled
 // PATCH /api/v1/knowledge/:id — edits an existing document in place. Only the
 // fields sent are changed; `content` replaces the whole text.
 export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
-  const ctx = await authenticateApiRequest(req, { central: true });
+  const ctx = await authenticateApiRequest(req, { central: "always" });
   if (!ctx) return unauthorized();
   const { db } = ctx;
 
@@ -46,11 +45,6 @@ export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/knowl
   if (!existing) return notFound();
 
   const { tags, ...fields } = parsed.data;
-  if (fields.projectId) {
-    const project = await db.project.findUnique({ where: { id: fields.projectId } });
-    if (!project) return badRequest("Projeto não encontrado.");
-  }
-
   const item = await db.knowledgeItem.update({
     where: { id },
     data: { ...fields, tags: tags ? JSON.stringify(tags) : undefined },
@@ -61,7 +55,6 @@ export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/knowl
     title: `Documento atualizado via Hermes: ${item.title}`,
     entityType: "knowledge",
     entityId: item.id,
-    projectId: item.projectId,
   });
 
   return NextResponse.json({ knowledge: item });

@@ -49,7 +49,7 @@ export async function KnowledgeList({
             aria-label="Buscar"
           />
         </form>
-        <CreateKnowledgeDialog projects={projects} {...create} />
+        {central ? <CreateKnowledgeDialog projects={projects} {...create} /> : null}
       </div>
       <p className="text-xs text-muted-foreground">
         {items.length} {items.length === 1 ? "item" : "itens"}

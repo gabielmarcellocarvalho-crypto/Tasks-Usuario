@@ -20,3 +20,9 @@ export async function imageToDataUrl(file: File): Promise<string> {
   const bytes = Buffer.from(await file.arrayBuffer());
   return `data:${file.type};base64,${bytes.toString("base64")}`;
 }
+
+/** Same rules as an upload, for an image that already arrives as a data: URI. */
+export function isImageDataUrl(value: string): boolean {
+  const match = /^data:([a-z+/.-]+);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  return !!match && ALLOWED_TYPES.has(match[1]) && (match[2].length * 3) / 4 <= MAX_BYTES;
+}

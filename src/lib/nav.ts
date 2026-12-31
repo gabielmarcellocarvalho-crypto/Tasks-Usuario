@@ -30,10 +30,14 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/projetos", label: "Projetos", icon: FolderKanban },
   { href: "/monitor", label: "Monitor", icon: Radar },
   { href: "/integracoes", label: "Integrações", icon: Plug },
-  { href: "/biblioteca", label: "Biblioteca", icon: LibraryBig },
-  { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
   { href: "/atividade", label: "Atividade", icon: Activity },
   { href: "/hermes", label: "Hermes", icon: Bot },
+];
+
+/** Shown in a private space only while old items remain there. */
+export const LEFTOVER_NAV_ITEMS: NavItem[] = [
+  { href: "/biblioteca", label: "Biblioteca", icon: LibraryBig },
+  { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
 ];
 
 /** The shared Central: no Tarefas, Projetos, Monitor, Integrações or Hermes. */

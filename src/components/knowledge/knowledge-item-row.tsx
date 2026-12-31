@@ -27,11 +27,11 @@ import { KNOWLEDGE_TYPE_LABEL, KNOWLEDGE_TYPES } from "@/lib/knowledge-meta";
 import type { KnowledgeType } from "@/generated/prisma/client";
 import {
   deleteKnowledgeItem,
-  sendKnowledgeToCentral,
+  moveKnowledgeToCentral,
   updateKnowledgeItem,
 } from "@/app/(app)/conhecimento/actions";
 import { CopyButton } from "@/components/central/copy-button";
-import { SendToCentral } from "@/components/central/send-to-central";
+import { MoveToCentral } from "@/components/central/move-to-central";
 import { MarkdownContent } from "@/components/knowledge/markdown-content";
 
 export type KnowledgeDTO = {
@@ -230,7 +230,7 @@ export function KnowledgeItemRow({
                   </a>
                 ) : null}
                 <CopyButton text={item.content} />
-                {central ? null : <SendToCentral send={() => sendKnowledgeToCentral(item.id)} />}
+                {central ? null : <MoveToCentral move={() => moveKnowledgeToCentral(item.id)} />}
                 <Button
                   variant="outline"
                   size="sm"

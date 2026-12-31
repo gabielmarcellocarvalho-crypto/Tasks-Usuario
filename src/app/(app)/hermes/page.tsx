@@ -60,11 +60,11 @@ export default async function HermesPage() {
           <li><code className="text-foreground">GET/POST /api/v1/projects</code> — listar/criar projetos</li>
           <li><code className="text-foreground">GET/POST /api/v1/deadlines</code> — listar/criar prazos (Monitor)</li>
           <li><code className="text-foreground">GET/POST /api/v1/integrations</code> — listar/criar integrações</li>
-          <li><code className="text-foreground">GET/POST /api/v1/knowledge</code> — listar/criar documentos (Conhecimento)</li>
-          <li><code className="text-foreground">GET/PATCH /api/v1/knowledge/:id</code> — ler/editar um documento existente (title, content, type, tags, projectId)</li>
-          <li><code className="text-foreground">GET /api/v1/components</code> — biblioteca de componentes</li>
-          <li><code className="text-foreground">GET /api/v1/activity</code> — timeline de atividade</li>
-          <li><code className="text-foreground">?space=central</code> — em knowledge, components e activity, usa a Central em vez do seu espaço</li>
+          <li><code className="text-foreground">GET/POST /api/v1/knowledge</code> — Central: listar/criar skills, prompts e documentos (filtro: type)</li>
+          <li><code className="text-foreground">GET/PATCH /api/v1/knowledge/:id</code> — Central: ler/editar um item existente (title, content, type, tags)</li>
+          <li><code className="text-foreground">GET/POST /api/v1/components</code> — Central: listar/adicionar itens na biblioteca (name, code, language, previewUrl…)</li>
+          <li><code className="text-foreground">GET/PATCH /api/v1/components/:id</code> — Central: ler/editar um item; código novo vira uma nova versão</li>
+          <li><code className="text-foreground">GET /api/v1/activity</code> — timeline do seu espaço; com ?space=central, a da Central</li>
           <li><code className="text-foreground">GET /api/v1/alerts</code> — tudo que precisa de atenção agora</li>
           <li><code className="text-foreground">GET /api/v1/events?since=</code> — fila de eventos para consumir</li>
         </ul>

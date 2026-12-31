@@ -18,9 +18,9 @@ import {
   deleteComponent,
   updateComponent,
   getComponentCode,
-  sendComponentToCentral,
+  moveComponentToCentral,
 } from "@/app/(app)/biblioteca/actions";
-import { SendToCentral } from "@/components/central/send-to-central";
+import { MoveToCentral } from "@/components/central/move-to-central";
 import { ComponentFormFields } from "@/components/library/component-form-fields";
 
 export type ComponentDTO = {
@@ -366,7 +366,7 @@ function ComponentViewer({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {central ? null : <SendToCentral send={() => sendComponentToCentral(component.id)} />}
+        {central ? null : <MoveToCentral move={() => moveComponentToCentral(component.id)} />}
         <Button
           variant="outline"
           size="sm"

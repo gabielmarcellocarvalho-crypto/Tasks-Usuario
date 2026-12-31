@@ -3,6 +3,7 @@ import { Zap } from "lucide-react";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 import { SidebarFooter } from "@/components/shell/sidebar-footer";
 import { getContext } from "@/lib/auth";
+import { getLeftovers } from "@/lib/private-library";
 
 const APP_VERSION = "0.1.0";
 
@@ -20,7 +21,7 @@ export async function Sidebar() {
         </Link>
       </div>
 
-      <SidebarNav central={central} />
+      <SidebarNav central={central} leftovers={await getLeftovers()} />
 
       <div className="flex flex-col gap-2 border-t border-sidebar-border p-2.5">
         <SidebarFooter />

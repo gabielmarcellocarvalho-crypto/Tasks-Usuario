@@ -28,7 +28,6 @@ export default async function ProjectDetailPage({
         orderBy: [{ status: "asc" }, { priority: "desc" }],
         include: { timeEntries: { where: { endedAt: null }, take: 1 } },
       },
-      knowledgeItems: { orderBy: { updatedAt: "desc" } },
     },
   });
 
@@ -110,7 +109,6 @@ export default async function ProjectDetailPage({
           <TabsTrigger value="visao-geral">Visão geral</TabsTrigger>
           <TabsTrigger value="tarefas">Tarefas</TabsTrigger>
           <TabsTrigger value="tempo">Tempo</TabsTrigger>
-          <TabsTrigger value="conhecimento">Conhecimento</TabsTrigger>
           <TabsTrigger value="atividade">Atividade</TabsTrigger>
         </TabsList>
 
@@ -152,27 +150,6 @@ export default async function ProjectDetailPage({
                     {formatDuration(t.seconds)}
                   </span>
                 </div>
-              ))}
-            </div>
-          )}
-        </TabsContent>
-
-        <TabsContent value="conhecimento" className="pt-3">
-          {project.knowledgeItems.length === 0 ? (
-            <div className="rounded-lg border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-              Nenhum documento vinculado a este projeto.
-            </div>
-          ) : (
-            <div className="flex flex-col gap-1.5">
-              {project.knowledgeItems.map((doc) => (
-                <Link
-                  key={doc.id}
-                  href={`/conhecimento?doc=${doc.id}`}
-                  className="flex items-center justify-between rounded-md border border-border/60 bg-card/50 px-3 py-2 text-sm hover:bg-card"
-                >
-                  <span className="truncate">{doc.title}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground">{doc.type}</span>
-                </Link>
               ))}
             </div>
           )}
