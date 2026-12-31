@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -17,6 +18,7 @@ const createIntegrationSchema = z.object({
 });
 
 export async function createIntegration(formData: FormData) {
+  await requireUser();
   const parsed = createIntegrationSchema.parse({
     name: formData.get("name"),
     category: formData.get("category") || undefined,
@@ -44,6 +46,7 @@ export async function createIntegration(formData: FormData) {
 }
 
 export async function updateIntegrationStatus(id: string, status: IntegrationStatus) {
+  await requireUser();
   const integration = await db.integration.update({
     where: { id },
     data: { status, lastSyncAt: new Date() },
@@ -65,6 +68,7 @@ export async function updateIntegrationStatus(id: string, status: IntegrationSta
 const updateIntegrationSchema = createIntegrationSchema.extend({ id: z.string() });
 
 export async function updateIntegration(formData: FormData) {
+  await requireUser();
   const parsed = updateIntegrationSchema.parse({
     id: formData.get("id"),
     name: formData.get("name"),
@@ -102,6 +106,7 @@ export async function updateIntegration(formData: FormData) {
 }
 
 export async function deleteIntegration(id: string) {
+  await requireUser();
   await db.integration.delete({ where: { id } });
   revalidatePath("/integracoes");
 }

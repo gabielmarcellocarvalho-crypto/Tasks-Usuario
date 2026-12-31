@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -40,17 +41,19 @@ export function NotificationsMenu({ notifications }: { notifications: Notificati
         ) : null}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel className="flex items-center justify-between">
-          <span>Notificações</span>
-          {unread.length > 0 ? (
-            <button
-              className="text-xs font-normal text-muted-foreground hover:text-foreground"
-              onClick={() => startTransition(() => markAllNotificationsRead())}
-            >
-              marcar todas como lidas
-            </button>
-          ) : null}
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center justify-between">
+            <span>Notificações</span>
+            {unread.length > 0 ? (
+              <button
+                className="text-xs font-normal text-muted-foreground hover:text-foreground"
+                onClick={() => startTransition(() => markAllNotificationsRead())}
+              >
+                marcar todas como lidas
+              </button>
+            ) : null}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {notifications.length === 0 ? (
           <div className="px-2 py-6 text-center text-sm text-muted-foreground">

@@ -7,7 +7,7 @@ import { QuickCreate } from "@/components/shell/quick-create";
 import { NotificationsMenu } from "@/components/shell/notifications-menu";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 
-export async function Topbar() {
+export async function Topbar({ userName }: { userName: string }) {
   const notifications = await db.notification.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -30,7 +30,7 @@ export async function Topbar() {
             createdAt: n.createdAt.toISOString(),
           }))}
         />
-        <ProfileMenu />
+        <ProfileMenu userName={userName} />
       </div>
     </header>
   );

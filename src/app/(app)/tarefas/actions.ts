@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -18,6 +19,7 @@ const createTaskSchema = z.object({
 });
 
 export async function createTask(formData: FormData) {
+  await requireUser();
   const parsed = createTaskSchema.parse({
     title: formData.get("title"),
     description: formData.get("description") || undefined,
@@ -60,6 +62,7 @@ export async function createTask(formData: FormData) {
 const updateTaskSchema = createTaskSchema.extend({ id: z.string() });
 
 export async function updateTask(formData: FormData) {
+  await requireUser();
   const parsed = updateTaskSchema.parse({
     id: formData.get("id"),
     title: formData.get("title"),
@@ -113,6 +116,7 @@ export async function updateTask(formData: FormData) {
 }
 
 export async function updateTaskStatus(taskId: string, status: TaskStatus) {
+  await requireUser();
   const task = await db.task.update({
     where: { id: taskId },
     data: {
@@ -140,12 +144,14 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
 }
 
 export async function toggleTaskDone(taskId: string) {
+  await requireUser();
   const task = await db.task.findUniqueOrThrow({ where: { id: taskId } });
   const nextStatus = task.status === TaskStatus.DONE ? TaskStatus.TODO : TaskStatus.DONE;
   return updateTaskStatus(taskId, nextStatus);
 }
 
 export async function deleteTask(taskId: string) {
+  await requireUser();
   const task = await db.task.delete({ where: { id: taskId } });
   revalidatePath("/");
   revalidatePath("/tarefas");
@@ -153,6 +159,7 @@ export async function deleteTask(taskId: string) {
 }
 
 export async function startTimer(taskId: string) {
+  await requireUser();
   const running = await db.timeEntry.findFirst({
     where: { taskId, endedAt: null },
   });
@@ -172,6 +179,7 @@ export async function startTimer(taskId: string) {
 }
 
 export async function stopTimer(timeEntryId: string) {
+  await requireUser();
   const existing = await db.timeEntry.findUniqueOrThrow({ where: { id: timeEntryId } });
   const endedAt = new Date();
   const durationSeconds = Math.max(
@@ -193,9 +201,11 @@ export async function stopTimer(timeEntryId: string) {
 }
 
 export async function getTaskById(taskId: string) {
+  await requireUser();
   return db.task.findUniqueOrThrow({ where: { id: taskId } });
 }
 
 export async function getRunningTimer(taskId: string) {
+  await requireUser();
   return db.timeEntry.findFirst({ where: { taskId, endedAt: null } });
 }

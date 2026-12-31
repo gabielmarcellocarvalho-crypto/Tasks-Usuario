@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -72,6 +73,7 @@ function parseTags(raw?: string): string {
 }
 
 export async function createComponent(formData: FormData): Promise<ComponentActionResult> {
+  await requireUser();
   try {
     await createComponentInner(formData);
     return { ok: true };
@@ -126,6 +128,7 @@ async function createComponentInner(formData: FormData) {
 const updateComponentSchema = createComponentSchema.extend({ id: z.string() });
 
 export async function updateComponent(formData: FormData): Promise<ComponentActionResult> {
+  await requireUser();
   try {
     await updateComponentInner(formData);
     return { ok: true };
@@ -198,17 +201,20 @@ async function updateComponentInner(formData: FormData) {
 }
 
 export async function toggleFavorite(id: string) {
+  await requireUser();
   const component = await db.component.findUniqueOrThrow({ where: { id } });
   await db.component.update({ where: { id }, data: { favorite: !component.favorite } });
   revalidatePath("/biblioteca");
 }
 
 export async function deleteComponent(id: string) {
+  await requireUser();
   await db.component.delete({ where: { id } });
   revalidatePath("/biblioteca");
 }
 
 export async function recordComponentUsage(componentId: string, projectId: string, note?: string) {
+  await requireUser();
   const usage = await db.componentUsage.create({
     data: { componentId, projectId, note },
   });
@@ -224,6 +230,7 @@ export async function recordComponentUsage(componentId: string, projectId: strin
  * actually opened.
  */
 export async function getComponentCode(componentId: string) {
+  await requireUser();
   return db.componentVersion.findFirst({
     where: { componentId, isCurrent: true },
     select: { code: true, language: true, version: true },

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -20,6 +21,7 @@ const createDeadlineSchema = z.object({
 });
 
 export async function createDeadline(formData: FormData) {
+  await requireUser();
   const parsed = createDeadlineSchema.parse({
     name: formData.get("name"),
     type: formData.get("type") || DeadlineType.OTHER,
@@ -65,6 +67,7 @@ export async function createDeadline(formData: FormData) {
 const updateDeadlineSchema = createDeadlineSchema.extend({ id: z.string() });
 
 export async function updateDeadline(formData: FormData) {
+  await requireUser();
   const parsed = updateDeadlineSchema.parse({
     id: formData.get("id"),
     name: formData.get("name"),
@@ -110,6 +113,7 @@ export async function updateDeadline(formData: FormData) {
 }
 
 export async function deleteDeadline(id: string) {
+  await requireUser();
   await db.deadline.delete({ where: { id } });
   revalidatePath("/monitor");
   revalidatePath("/");

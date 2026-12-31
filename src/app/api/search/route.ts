@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getUser } from "@/lib/auth";
+import { unauthorized } from "@/lib/api-response";
 
 export type SearchResult = {
   id: string;
@@ -10,6 +12,8 @@ export type SearchResult = {
 };
 
 export async function GET(req: NextRequest) {
+  if (!(await getUser())) return unauthorized();
+
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ results: [] });
 

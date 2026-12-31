@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
@@ -20,6 +21,7 @@ function parseTags(raw?: string): string {
 }
 
 export async function createKnowledgeItem(formData: FormData) {
+  await requireUser();
   const parsed = createKnowledgeSchema.parse({
     title: formData.get("title"),
     content: formData.get("content") || undefined,
@@ -54,6 +56,7 @@ export async function createKnowledgeItem(formData: FormData) {
 const updateKnowledgeSchema = createKnowledgeSchema.extend({ id: z.string() });
 
 export async function updateKnowledgeItem(formData: FormData) {
+  await requireUser();
   const parsed = updateKnowledgeSchema.parse({
     id: formData.get("id"),
     title: formData.get("title"),
@@ -88,6 +91,7 @@ export async function updateKnowledgeItem(formData: FormData) {
 }
 
 export async function deleteKnowledgeItem(id: string) {
+  await requireUser();
   const item = await db.knowledgeItem.delete({ where: { id } });
   revalidatePath("/conhecimento");
   if (item.projectId) revalidatePath(`/projetos/${item.projectId}`);

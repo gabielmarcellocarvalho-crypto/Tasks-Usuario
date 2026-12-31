@@ -6,8 +6,8 @@ export default function ConfiguracoesPage() {
       <section id="perfil" className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4">
         <h2 className="text-sm font-semibold">Perfil</h2>
         <p className="text-sm text-muted-foreground">
-          Plataforma de uso pessoal — sem login por enquanto. A estrutura já está pronta para
-          adicionar autenticação e múltiplos usuários no futuro sem reconstruir a aplicação.
+          Acesso protegido por senha. Para trocar a senha, altere a variável GABRIEL_PASSWORD no servidor
+          e publique de novo — isso também desconecta todos os aparelhos.
         </p>
       </section>
 

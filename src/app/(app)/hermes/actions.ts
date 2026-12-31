@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { generateToken, hashToken } from "@/lib/api-auth";
@@ -10,6 +11,7 @@ const createClientSchema = z.object({
 });
 
 export async function createApiClient(name: string) {
+  await requireUser();
   createClientSchema.parse({ name });
   const token = generateToken();
 
@@ -22,6 +24,7 @@ export async function createApiClient(name: string) {
 }
 
 export async function revokeApiClient(id: string) {
+  await requireUser();
   await db.apiClient.update({ where: { id }, data: { active: false } });
   revalidatePath("/hermes");
 }
