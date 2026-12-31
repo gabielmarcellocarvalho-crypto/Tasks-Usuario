@@ -43,6 +43,9 @@ const OWNED = new Set([
   "Notification",
   "Event",
   "ApiClient",
+  "Mandala",
+  "MandalaItem",
+  "MandalaReview",
 ]);
 
 // Models that belong to a space through their parent.
@@ -50,6 +53,7 @@ const VIA_PARENT: Record<string, string> = {
   TimeEntry: "task",
   ComponentVersion: "component",
   ComponentUsage: "component",
+  MandalaCheck: "item",
 };
 
 type Row = Record<string, unknown>;
@@ -65,6 +69,12 @@ async function assertReferences(space: string, data: Row) {
   }
   if (typeof data.componentId === "string") {
     checks.push(prisma.component.count({ where: { id: data.componentId, space } }));
+  }
+  if (typeof data.mandalaId === "string") {
+    checks.push(prisma.mandala.count({ where: { id: data.mandalaId, space } }));
+  }
+  if (typeof data.itemId === "string") {
+    checks.push(prisma.mandalaItem.count({ where: { id: data.itemId, space } }));
   }
   if ((await Promise.all(checks)).includes(0)) {
     throw new Error("Registro relacionado não encontrado neste espaço.");

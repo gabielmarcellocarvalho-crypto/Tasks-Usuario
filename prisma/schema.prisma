@@ -394,3 +394,72 @@ model User {
   sessionVersion Int      @default(1) // bumped on password change: signs out every device
   createdAt      DateTime @default(now())
 }
+
+// ---------------------------------------------------------------------------
+// Metas (Mandala Chart): 1 goal, 8 areas, 8 actions each, January to December
+// ---------------------------------------------------------------------------
+
+enum GoalFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ONCE
+}
+
+model Mandala {
+  id        String   @id @default(cuid())
+  /// Owner of the row: a username. Set by forSpace() in src/lib/db.ts.
+  space     String   @default("")
+  year      Int
+  goal      String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items   MandalaItem[]
+  reviews MandalaReview[]
+
+  @@unique([space, year])
+}
+
+/// One square of the chart. `slot` 0 is the area's name; 1 to 8 are its actions.
+model MandalaItem {
+  id        String        @id @default(cuid())
+  space     String        @default("")
+  mandalaId String
+  mandala   Mandala       @relation(fields: [mandalaId], references: [id], onDelete: Cascade)
+  area      Int
+  slot      Int
+  title     String        @default("")
+  frequency GoalFrequency @default(WEEKLY)
+  target    Int           @default(1) // times per week or per month
+  startedOn String? // YYYY-MM-DD; days before it are not counted
+
+  checks MandalaCheck[]
+
+  @@unique([mandalaId, area, slot])
+  @@index([space])
+}
+
+/// `day` is a plain YYYY-MM-DD so it never shifts with the server's time zone.
+model MandalaCheck {
+  id     String      @id @default(cuid())
+  itemId String
+  item   MandalaItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  day    String
+
+  @@unique([itemId, day])
+}
+
+model MandalaReview {
+  id        String   @id @default(cuid())
+  space     String   @default("")
+  mandalaId String
+  mandala   Mandala  @relation(fields: [mandalaId], references: [id], onDelete: Cascade)
+  month     Int
+  worked    String   @default("")
+  adjust    String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@unique([mandalaId, month])
+  @@index([space])
+}

@@ -13,6 +13,7 @@ import {
   Sparkles,
   BotMessageSquare,
   Link2,
+  Target,
 } from "lucide-react";
 
 export type NavItem = {
@@ -23,6 +24,7 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Visão Geral", icon: LayoutDashboard },
+  { href: "/metas", label: "Metas", icon: Target },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
   { href: "/projetos", label: "Projetos", icon: FolderKanban },
   { href: "/monitor", label: "Monitor", icon: Radar },
@@ -37,7 +39,7 @@ export const LEFTOVER_NAV_ITEMS: NavItem[] = [
   { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
 ];
 
-/** The shared Central: no Tarefas, Projetos, Monitor, Integrações or Hermes. */
+/** The shared Central: no Metas, Tarefas, Projetos, Monitor, Integrações or Hermes. */
 export const CENTRAL_NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Visão Geral", icon: LayoutDashboard },
   { href: "/skills", label: "Skills", icon: Sparkles },

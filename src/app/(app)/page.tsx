@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { getContext } from "@/lib/auth";
 import { CentralHome } from "@/components/central/central-home";
+import { GoalsToday } from "@/components/goals/goals-today";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { CriticalAlerts } from "@/components/dashboard/critical-alerts";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
@@ -90,6 +91,8 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <GoalsToday />
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard
           label="Tarefas atrasadas"

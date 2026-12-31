@@ -24,6 +24,7 @@ export async function resetDatabase(db: SpaceDb) {
     db.event.deleteMany(),
     db.apiClient.deleteMany(),
     db.project.deleteMany(),
+    db.mandala.deleteMany(),
   ]);
 }
 
