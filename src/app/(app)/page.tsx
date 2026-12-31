@@ -6,7 +6,8 @@ import {
   FolderKanban,
   TriangleAlert,
 } from "lucide-react";
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
+import { CentralHome } from "@/components/central/central-home";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { CriticalAlerts } from "@/components/dashboard/critical-alerts";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
@@ -14,6 +15,9 @@ import { getCriticalAlerts } from "@/lib/alerts";
 import { startOfDay, endOfDay, formatDuration } from "@/lib/format";
 
 export default async function DashboardPage() {
+  const { db, central } = await getContext();
+  if (central) return <CentralHome />;
+
   const now = new Date();
   const todayStart = startOfDay(now);
   const todayEnd = endOfDay(now);
@@ -56,7 +60,7 @@ export default async function DashboardPage() {
         timeEntries: { where: { endedAt: null }, take: 1, select: { id: true, startedAt: true } },
       },
     }),
-    getCriticalAlerts(),
+    getCriticalAlerts(db),
     db.project.findMany({
       where: { status: { not: "ARCHIVED" } },
       orderBy: { name: "asc" },

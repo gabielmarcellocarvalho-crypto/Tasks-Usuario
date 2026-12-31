@@ -1,8 +1,9 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { relativeTimeFromNow } from "@/lib/format";
 
 export async function HermesStatusPill() {
+  const { db } = await getContext();
   const client = await db.apiClient.findFirst({
     where: { active: true },
     orderBy: { lastSeenAt: "desc" },

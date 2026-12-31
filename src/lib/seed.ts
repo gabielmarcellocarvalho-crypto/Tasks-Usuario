@@ -1,15 +1,15 @@
-import { db } from "@/lib/db";
+import type { SpaceDb } from "@/lib/db";
 
 const DAY = 24 * 60 * 60 * 1000;
 const ago = (ms: number) => new Date(Date.now() - ms);
 const from = (ms: number) => new Date(Date.now() + ms);
 
 /**
- * Wipes every table (children first, FK order) and reloads a realistic demo
+ * Wipes one space (children first, FK order) and reloads a realistic demo
  * dataset. Used by the "reset demo data" action in Configurações and by
  * `prisma db seed` on a fresh clone — same function, two entry points.
  */
-export async function resetDatabase() {
+export async function resetDatabase(db: SpaceDb) {
   await db.$transaction([
     db.componentUsage.deleteMany(),
     db.componentVersion.deleteMany(),
@@ -22,14 +22,12 @@ export async function resetDatabase() {
     db.activity.deleteMany(),
     db.notification.deleteMany(),
     db.event.deleteMany(),
-    db.webhook.deleteMany(),
     db.apiClient.deleteMany(),
-    db.setting.deleteMany(),
     db.project.deleteMany(),
   ]);
 }
 
-export async function seedDemoData() {
+export async function seedDemoData(db: SpaceDb) {
   const platform = await db.project.create({
     data: {
       name: "Plataforma Pessoal",

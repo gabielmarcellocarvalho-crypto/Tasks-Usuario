@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,7 +25,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { formatDateFull } from "@/lib/format";
 import { KNOWLEDGE_TYPE_LABEL, KNOWLEDGE_TYPES } from "@/lib/knowledge-meta";
 import type { KnowledgeType } from "@/generated/prisma/client";
-import { deleteKnowledgeItem, updateKnowledgeItem } from "@/app/(app)/conhecimento/actions";
+import {
+  deleteKnowledgeItem,
+  sendKnowledgeToCentral,
+  updateKnowledgeItem,
+} from "@/app/(app)/conhecimento/actions";
+import { CopyButton } from "@/components/central/copy-button";
+import { SendToCentral } from "@/components/central/send-to-central";
 import { MarkdownContent } from "@/components/knowledge/markdown-content";
 
 export type KnowledgeDTO = {
@@ -42,14 +48,18 @@ export type KnowledgeDTO = {
 export function KnowledgeItemRow({
   item,
   projects,
+  central = false,
 }: {
   item: KnowledgeDTO;
+  central?: boolean;
   projects: { id: string; name: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+
+  const url = item.type === "LINK" ? item.content.match(/https?:\/\/[^\s)>\]]+/)?.[0] : undefined;
 
   function closeDialog(next: boolean) {
     setOpen(next);
@@ -80,7 +90,7 @@ export function KnowledgeItemRow({
             {item.content || "Sem conteúdo ainda."}
           </p>
           <div className="mt-auto flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>{item.projectName ?? "Sem projeto"}</span>
+            <span>{central ? "" : (item.projectName ?? "Sem projeto")}</span>
             <span>{formatDateFull(item.updatedAt)}</span>
           </div>
         </button>
@@ -141,25 +151,27 @@ export function KnowledgeItemRow({
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor={`kn-edit-project-${item.id}`}>Projeto</Label>
-                    <Select
-                      name="projectId"
-                      defaultValue={item.projectId ?? undefined}
-                      items={Object.fromEntries(projects.map((p) => [p.id, p.name]))}
-                    >
-                      <SelectTrigger id={`kn-edit-project-${item.id}`}>
-                        <SelectValue placeholder="Nenhum" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {projects.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>
-                            {p.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {projects.length > 0 ? (
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor={`kn-edit-project-${item.id}`}>Projeto</Label>
+                      <Select
+                        name="projectId"
+                        defaultValue={item.projectId ?? undefined}
+                        items={Object.fromEntries(projects.map((p) => [p.id, p.name]))}
+                      >
+                        <SelectTrigger id={`kn-edit-project-${item.id}`}>
+                          <SelectValue placeholder="Nenhum" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {projects.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : null}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor={`kn-edit-tags-${item.id}`}>Tags (separadas por vírgula)</Label>
@@ -205,7 +217,20 @@ export function KnowledgeItemRow({
               <div className="max-h-96 overflow-y-auto rounded-md border border-border bg-muted/30 p-3">
                 <MarkdownContent content={item.content} />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {url ? (
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonVariants({ size: "sm", className: "gap-1.5" })}
+                  >
+                    <ExternalLink className="size-3.5" />
+                    Abrir link
+                  </a>
+                ) : null}
+                <CopyButton text={item.content} />
+                {central ? null : <SendToCentral send={() => sendKnowledgeToCentral(item.id)} />}
                 <Button
                   variant="outline"
                   size="sm"

@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
 import { ProjectStatus } from "@/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const status = req.nextUrl.searchParams.get("status") as ProjectStatus | null;
   const projects = await db.project.findMany({
@@ -25,15 +25,16 @@ const createSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const body = await req.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
 
   const project = await db.project.create({ data: parsed.data });
-  await logActivity({
+  await logActivity(ctx, {
     type: "project.created",
     title: `Projeto criado via Hermes: ${project.name}`,
     entityType: "project",

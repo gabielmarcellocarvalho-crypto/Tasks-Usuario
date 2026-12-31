@@ -3,15 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, SETTINGS_ITEM } from "@/lib/nav";
+import { CENTRAL_NAV_ITEMS, NAV_ITEMS, SETTINGS_ITEM } from "@/lib/nav";
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav({
+  central,
+  onNavigate,
+}: {
+  central: boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
 
   return (
     <nav className="flex flex-1 flex-col justify-between overflow-y-auto px-2 py-3">
       <ul className="flex flex-col gap-0.5">
-        {NAV_ITEMS.map((item) => {
+        {(central ? CENTRAL_NAV_ITEMS : NAV_ITEMS).map((item) => {
           const active =
             item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const Icon = item.icon;

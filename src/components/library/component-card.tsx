@@ -18,7 +18,9 @@ import {
   deleteComponent,
   updateComponent,
   getComponentCode,
+  sendComponentToCentral,
 } from "@/app/(app)/biblioteca/actions";
+import { SendToCentral } from "@/components/central/send-to-central";
 import { ComponentFormFields } from "@/components/library/component-form-fields";
 
 export type ComponentDTO = {
@@ -46,7 +48,13 @@ const KIND_LABEL: Record<ComponentDTO["kind"], string> = {
   TEMPLATE: "Template",
 };
 
-export function ComponentCard({ component }: { component: ComponentDTO }) {
+export function ComponentCard({
+  component,
+  central = false,
+}: {
+  component: ComponentDTO;
+  central?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -147,7 +155,9 @@ export function ComponentCard({ component }: { component: ComponentDTO }) {
         ) : null}
         <div className="mt-auto flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
-            usado em {component.usageCount} projeto{component.usageCount === 1 ? "" : "s"}
+            {central
+              ? ""
+              : `usado em ${component.usageCount} projeto${component.usageCount === 1 ? "" : "s"}`}
           </span>
           {component.version ? <span className="font-numeric">v{component.version}</span> : null}
         </div>
@@ -203,6 +213,7 @@ export function ComponentCard({ component }: { component: ComponentDTO }) {
           ) : (
             <ComponentViewer
               component={component}
+              central={central}
               code={code}
               codeStatus={codeStatus}
               pending={pending}
@@ -230,6 +241,7 @@ const PREVIEW_LINES = 400;
 
 function ComponentViewer({
   component,
+  central,
   code,
   codeStatus,
   pending,
@@ -237,6 +249,7 @@ function ComponentViewer({
   onDelete,
 }: {
   component: ComponentDTO;
+  central: boolean;
   code: string | null;
   codeStatus: "idle" | "loading" | "ready" | "error";
   pending: boolean;
@@ -352,7 +365,8 @@ function ComponentViewer({
         </div>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {central ? null : <SendToCentral send={() => sendComponentToCentral(component.id)} />}
         <Button
           variant="outline"
           size="sm"

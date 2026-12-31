@@ -1,8 +1,9 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { CreateIntegrationDialog } from "@/components/integrations/create-integration-dialog";
 import { IntegrationCard } from "@/components/integrations/integration-card";
 
 export default async function IntegracoesPage() {
+  const { db } = await getContext({ privateOnly: true });
   const [integrations, projects] = await Promise.all([
     db.integration.findMany({
       orderBy: { createdAt: "desc" },

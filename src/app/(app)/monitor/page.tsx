@@ -1,9 +1,10 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { CreateDeadlineDialog } from "@/components/monitor/create-deadline-dialog";
 import { DeadlineCard } from "@/components/monitor/deadline-card";
 import { classifyDeadline } from "@/lib/status";
 
 export default async function MonitorPage() {
+  const { db } = await getContext({ privateOnly: true });
   const [deadlines, projects] = await Promise.all([
     db.deadline.findMany({
       orderBy: { dueAt: "asc" },

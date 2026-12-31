@@ -13,7 +13,7 @@ export function DangerZone() {
       <div>
         <h2 className="text-sm font-semibold text-destructive">Zona de risco</h2>
         <p className="text-xs text-muted-foreground">
-          Estas ações afetam todos os dados salvos localmente. Não há confirmação adicional além
+          Estas ações apagam só o seu espaço privado; a Central não é afetada. Não há confirmação adicional além
           deste botão — use com cuidado.
         </p>
       </div>

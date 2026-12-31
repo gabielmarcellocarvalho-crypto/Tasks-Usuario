@@ -25,6 +25,7 @@ export type ActivityItemDTO = {
   type: string;
   title: string;
   description?: string | null;
+  actor?: string | null;
   createdAt: string;
 };
 
@@ -53,7 +54,12 @@ export function ActivityList({ items }: { items: ActivityItemDTO[] }) {
                   <span className="w-12 shrink-0 pt-px text-xs tabular-nums text-muted-foreground">
                     {formatTime(item.createdAt)}
                   </span>
-                  <span className="text-sm">{item.title}</span>
+                  <span className="text-sm">
+                    {item.title}
+                    {item.actor ? (
+                      <span className="text-xs text-muted-foreground"> · {item.actor}</span>
+                    ) : null}
+                  </span>
                 </li>
               );
             })}

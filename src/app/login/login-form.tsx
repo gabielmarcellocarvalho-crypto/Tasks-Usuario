@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/app/login/actions";
 
-export function LoginForm() {
+export function LoginForm({ username }: { username: string }) {
   const [state, action, pending] = useActionState(login, null);
 
   return (
@@ -16,7 +16,7 @@ export function LoginForm() {
         <Input
           id="username"
           name="username"
-          defaultValue="gabriel"
+          defaultValue={username}
           autoComplete="username"
           autoCapitalize="none"
           required

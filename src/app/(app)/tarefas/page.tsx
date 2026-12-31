@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { startOfDay, endOfDay } from "@/lib/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
@@ -11,6 +11,7 @@ export default async function TarefasPage({
 }: {
   searchParams: Promise<{ filter?: string }>;
 }) {
+  const { db } = await getContext({ privateOnly: true });
   const { filter } = await searchParams;
   const now = new Date();
   const todayStart = startOfDay(now);

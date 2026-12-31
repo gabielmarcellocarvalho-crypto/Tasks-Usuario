@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getUser } from "@/lib/auth";
+import { getContext, getUser } from "@/lib/auth";
 import { unauthorized } from "@/lib/api-response";
+import { COLLECTIONS } from "@/lib/knowledge-meta";
 
 export type SearchResult = {
   id: string;
@@ -13,6 +13,7 @@ export type SearchResult = {
 
 export async function GET(req: NextRequest) {
   if (!(await getUser())) return unauthorized();
+  const { db, central } = await getContext();
 
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json({ results: [] });
@@ -84,7 +85,7 @@ export async function GET(req: NextRequest) {
       title: k.title,
       subtitle: k.type,
       group: "Conhecimento" as const,
-      href: `/conhecimento?doc=${k.id}`,
+      href: `/${(central && COLLECTIONS.find((c) => c.type === k.type)?.slug) || "conhecimento"}?doc=${k.id}`,
     })),
     ...deadlines.map((d) => ({
       id: d.id,

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SidebarNav } from "@/components/shell/sidebar-nav";
 
-export function MobileNav({ footer }: { footer?: ReactNode }) {
+export function MobileNav({ central, footer }: { central: boolean; footer?: ReactNode }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -40,7 +40,7 @@ export function MobileNav({ footer }: { footer?: ReactNode }) {
         </SheetHeader>
 
         <div className="flex h-[calc(100%-3.5rem)] flex-col bg-sidebar text-sidebar-foreground">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <SidebarNav central={central} onNavigate={() => setOpen(false)} />
           {footer ? (
             <div className="border-t border-sidebar-border p-2.5">{footer}</div>
           ) : null}

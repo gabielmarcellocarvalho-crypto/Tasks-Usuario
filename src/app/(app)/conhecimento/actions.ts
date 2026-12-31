@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { getContext } from "@/lib/auth";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { CENTRAL, forSpace } from "@/lib/db";
+import { COLLECTIONS } from "@/lib/knowledge-meta";
 import { logActivity } from "@/lib/activity";
 import { KnowledgeType } from "@/generated/prisma/client";
 
@@ -15,13 +16,19 @@ const createKnowledgeSchema = z.object({
   projectId: z.string().optional(),
 });
 
+function revalidateKnowledge() {
+  revalidatePath("/conhecimento");
+  for (const { slug } of COLLECTIONS) revalidatePath(`/${slug}`);
+}
+
 function parseTags(raw?: string): string {
   if (!raw) return "[]";
   return JSON.stringify(raw.split(",").map((t) => t.trim()).filter(Boolean));
 }
 
 export async function createKnowledgeItem(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext();
+  const { db } = ctx;
   const parsed = createKnowledgeSchema.parse({
     title: formData.get("title"),
     content: formData.get("content") || undefined,
@@ -40,7 +47,7 @@ export async function createKnowledgeItem(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "knowledge.created",
     title: `Documento criado: ${item.title}`,
     entityType: "knowledge",
@@ -48,7 +55,7 @@ export async function createKnowledgeItem(formData: FormData) {
     projectId: item.projectId,
   });
 
-  revalidatePath("/conhecimento");
+  revalidateKnowledge();
   if (item.projectId) revalidatePath(`/projetos/${item.projectId}`);
   return item;
 }
@@ -56,7 +63,8 @@ export async function createKnowledgeItem(formData: FormData) {
 const updateKnowledgeSchema = createKnowledgeSchema.extend({ id: z.string() });
 
 export async function updateKnowledgeItem(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext();
+  const { db } = ctx;
   const parsed = updateKnowledgeSchema.parse({
     id: formData.get("id"),
     title: formData.get("title"),
@@ -77,7 +85,7 @@ export async function updateKnowledgeItem(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "knowledge.updated",
     title: `Documento atualizado: ${item.title}`,
     entityType: "knowledge",
@@ -85,14 +93,40 @@ export async function updateKnowledgeItem(formData: FormData) {
     projectId: item.projectId,
   });
 
-  revalidatePath("/conhecimento");
+  revalidateKnowledge();
   if (item.projectId) revalidatePath(`/projetos/${item.projectId}`);
   return item;
 }
 
 export async function deleteKnowledgeItem(id: string) {
-  await requireUser();
+  const { db } = await getContext();
   const item = await db.knowledgeItem.delete({ where: { id } });
-  revalidatePath("/conhecimento");
+  revalidateKnowledge();
   if (item.projectId) revalidatePath(`/projetos/${item.projectId}`);
+}
+
+/** Copies a private document to the shared Central. The original stays as it is. */
+export async function sendKnowledgeToCentral(id: string) {
+  const { db, actor } = await getContext({ privateOnly: true });
+  const source = await db.knowledgeItem.findUniqueOrThrow({ where: { id } });
+
+  const central = forSpace(CENTRAL);
+  const item = await central.knowledgeItem.create({
+    data: {
+      title: source.title,
+      content: source.content,
+      type: source.type,
+      tags: source.tags,
+      links: source.links,
+    },
+  });
+  await logActivity(
+    { db: central, actor },
+    {
+      type: "knowledge.created",
+      title: `Documento enviado para a Central: ${item.title}`,
+      entityType: "knowledge",
+      entityId: item.id,
+    },
+  );
 }

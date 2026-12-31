@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { getContext } from "@/lib/auth";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { DeadlineType } from "@/generated/prisma/client";
 
@@ -21,7 +20,8 @@ const createDeadlineSchema = z.object({
 });
 
 export async function createDeadline(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = createDeadlineSchema.parse({
     name: formData.get("name"),
     type: formData.get("type") || DeadlineType.OTHER,
@@ -51,7 +51,7 @@ export async function createDeadline(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "deadline.created",
     title: `Prazo criado: ${deadline.name}`,
     entityType: "deadline",
@@ -67,7 +67,8 @@ export async function createDeadline(formData: FormData) {
 const updateDeadlineSchema = createDeadlineSchema.extend({ id: z.string() });
 
 export async function updateDeadline(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = updateDeadlineSchema.parse({
     id: formData.get("id"),
     name: formData.get("name"),
@@ -99,7 +100,7 @@ export async function updateDeadline(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "deadline.updated",
     title: `Prazo atualizado: ${deadline.name}`,
     entityType: "deadline",
@@ -113,7 +114,7 @@ export async function updateDeadline(formData: FormData) {
 }
 
 export async function deleteDeadline(id: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   await db.deadline.delete({ where: { id } });
   revalidatePath("/monitor");
   revalidatePath("/");

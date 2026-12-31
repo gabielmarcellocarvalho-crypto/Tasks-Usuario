@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized } from "@/lib/api-response";
 
@@ -8,8 +7,9 @@ import { unauthorized } from "@/lib/api-response";
 // task.completed, integration.error, ...). Fetching marks events delivered
 // so repeated polls don't replay the same ones.
 export async function GET(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const since = req.nextUrl.searchParams.get("since");
   const events = await db.event.findMany({

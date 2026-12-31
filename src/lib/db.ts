@@ -23,8 +23,89 @@ function createClient() {
   return new PrismaClient({ adapter });
 }
 
-export const db = globalForPrisma.prisma ?? createClient();
+export const prisma = globalForPrisma.prisma ?? createClient();
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
+  globalForPrisma.prisma = prisma;
 }
+
+export const CENTRAL = "central";
+
+// Models that carry their own `space` column.
+const OWNED = new Set([
+  "Project",
+  "Task",
+  "Deadline",
+  "Integration",
+  "Component",
+  "KnowledgeItem",
+  "Activity",
+  "Notification",
+  "Event",
+  "ApiClient",
+]);
+
+// Models that belong to a space through their parent.
+const VIA_PARENT: Record<string, string> = {
+  TimeEntry: "task",
+  ComponentVersion: "component",
+  ComponentUsage: "component",
+};
+
+type Row = Record<string, unknown>;
+
+/** A record may only point at records of its own space. */
+async function assertReferences(space: string, data: Row) {
+  const checks: Promise<number>[] = [];
+  if (typeof data.projectId === "string") {
+    checks.push(prisma.project.count({ where: { id: data.projectId, space } }));
+  }
+  if (typeof data.taskId === "string") {
+    checks.push(prisma.task.count({ where: { id: data.taskId, space } }));
+  }
+  if (typeof data.componentId === "string") {
+    checks.push(prisma.component.count({ where: { id: data.componentId, space } }));
+  }
+  if ((await Promise.all(checks)).includes(0)) {
+    throw new Error("Registro relacionado não encontrado neste espaço.");
+  }
+}
+
+/**
+ * Database client locked to one space ("gabriel", "pedro" or "central").
+ * Every query is filtered and every new row is stamped here, in one place, so
+ * no page or action can read another person's data by forgetting a filter.
+ * App code gets it from getContext(); do not use `prisma` directly there.
+ */
+export function forSpace(space: string) {
+  return prisma.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          const parent = VIA_PARENT[model];
+          if (!OWNED.has(model) && !parent) throw new Error(`${model} não pertence a um espaço.`);
+
+          const next = { ...(args as Row) };
+          if (operation === "upsert" || operation.endsWith("AndReturn")) {
+            throw new Error(`${operation} não é suportado em forSpace().`);
+          }
+          if (operation === "create" || operation === "createMany") {
+            const rows = (Array.isArray(next.data) ? next.data : [next.data]) as Row[];
+            await Promise.all(rows.map((row) => assertReferences(space, row)));
+            const stamped = parent ? rows : rows.map((row) => ({ ...row, space }));
+            next.data = Array.isArray(next.data) ? stamped : stamped[0];
+          } else {
+            const where = (next.where ?? {}) as Row;
+            const own = parent ? { [parent]: { space } } : { space };
+            const and = where.AND === undefined ? [] : [where.AND].flat();
+            next.where = { ...where, AND: [...and, own] };
+            if (next.data) await assertReferences(space, next.data as Row);
+          }
+          return query(next as typeof args);
+        },
+      },
+    },
+  });
+}
+
+export type SpaceDb = ReturnType<typeof forSpace>;

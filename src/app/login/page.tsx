@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Zap } from "lucide-react";
-import { getUser } from "@/lib/auth";
-import { isLoginConfigured, MIN_PASSWORD_LENGTH } from "@/lib/session";
+import { bootstrapPassword, getUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { LoginForm } from "@/app/login/login-form";
 
 export const metadata: Metadata = { title: "Entrar — Base" };
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ usuario?: string }>;
+}) {
   if (await getUser()) redirect("/");
+  const { usuario } = await searchParams;
+
+  const configured =
+    bootstrapPassword() !== null ||
+    (await prisma.user.count({ where: { passwordHash: { not: null } } })) > 0;
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-4">
@@ -20,8 +30,8 @@ export default async function LoginPage() {
           </div>
           <h1 className="font-brand text-base font-semibold tracking-tight">Entrar na Base</h1>
         </div>
-        {isLoginConfigured() ? (
-          <LoginForm />
+        {configured ? (
+          <LoginForm username={usuario ?? ""} />
         ) : (
           <p className="text-sm text-muted-foreground">
             O login ainda não foi configurado. Defina a variável{" "}

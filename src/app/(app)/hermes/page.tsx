@@ -1,10 +1,11 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { ApiClientsPanel } from "@/components/hermes/api-clients-panel";
 import { Activity, CheckCircle2, Clock, Radio } from "lucide-react";
 import { relativeTimeFromNow } from "@/lib/format";
 
 export default async function HermesPage() {
+  const { db } = await getContext({ privateOnly: true });
   const [totalEvents, deliveredEvents, lastEvent, clients] = await Promise.all([
     db.event.count(),
     db.event.count({ where: { deliveredToHermes: true } }),
@@ -63,6 +64,7 @@ export default async function HermesPage() {
           <li><code className="text-foreground">GET/PATCH /api/v1/knowledge/:id</code> — ler/editar um documento existente (title, content, type, tags, projectId)</li>
           <li><code className="text-foreground">GET /api/v1/components</code> — biblioteca de componentes</li>
           <li><code className="text-foreground">GET /api/v1/activity</code> — timeline de atividade</li>
+          <li><code className="text-foreground">?space=central</code> — em knowledge, components e activity, usa a Central em vez do seu espaço</li>
           <li><code className="text-foreground">GET /api/v1/alerts</code> — tudo que precisa de atenção agora</li>
           <li><code className="text-foreground">GET /api/v1/events?since=</code> — fila de eventos para consumir</li>
         </ul>

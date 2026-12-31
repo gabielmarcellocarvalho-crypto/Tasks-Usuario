@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import type { SpaceDb } from "@/lib/db";
 import { classifyDeadline, PROJECT_STALLED_DAYS } from "@/lib/status";
 
 export type AlertLevel = "critical" | "attention" | "warning";
@@ -16,7 +16,7 @@ export type AlertItem = {
  * exposed to Hermes later (GET /api/v1/alerts) — one definition of "urgent"
  * for the whole ecosystem instead of the dashboard and the API drifting.
  */
-export async function getCriticalAlerts(): Promise<AlertItem[]> {
+export async function getCriticalAlerts(db: SpaceDb): Promise<AlertItem[]> {
   const now = new Date();
 
   const [overdueTasks, openDeadlines, unhealthyIntegrations, activeProjects] = await Promise.all([

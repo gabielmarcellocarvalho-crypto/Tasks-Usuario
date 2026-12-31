@@ -10,6 +10,12 @@ import {
   Activity,
   Bot,
   Settings,
+  Sparkles,
+  MessageSquareText,
+  BotMessageSquare,
+  Lightbulb,
+  FileText,
+  Link2,
 } from "lucide-react";
 
 export type NavItem = {
@@ -30,6 +36,20 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/hermes", label: "Hermes", icon: Bot },
 ];
 
+/** The shared Central: no Tarefas, Projetos, Monitor, Integrações or Hermes. */
+export const CENTRAL_NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Visão Geral", icon: LayoutDashboard },
+  { href: "/skills", label: "Skills", icon: Sparkles },
+  { href: "/prompts", label: "Prompts", icon: MessageSquareText },
+  { href: "/biblioteca", label: "Biblioteca", icon: LibraryBig },
+  { href: "/agentes", label: "Agentes de IA", icon: BotMessageSquare },
+  { href: "/solucoes", label: "Soluções", icon: Lightbulb },
+  { href: "/templates", label: "Templates", icon: FileText },
+  { href: "/links", label: "Links úteis", icon: Link2 },
+  { href: "/conhecimento", label: "Conhecimento", icon: BookOpen },
+  { href: "/atividade", label: "Atividade", icon: Activity },
+];
+
 export const SETTINGS_ITEM: NavItem = {
   href: "/configuracoes",
   label: "Configurações",
@@ -38,7 +58,7 @@ export const SETTINGS_ITEM: NavItem = {
 
 export function pageTitleFor(pathname: string): string {
   if (pathname === "/") return "Visão Geral";
-  const all = [...NAV_ITEMS, SETTINGS_ITEM];
+  const all = [...NAV_ITEMS, ...CENTRAL_NAV_ITEMS, SETTINGS_ITEM];
   const match = all.find(
     (item) => item.href !== "/" && pathname.startsWith(item.href),
   );

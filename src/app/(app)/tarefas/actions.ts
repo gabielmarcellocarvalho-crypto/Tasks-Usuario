@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { getContext } from "@/lib/auth";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { TaskPriority, TaskStatus } from "@/generated/prisma/client";
 
@@ -19,7 +18,8 @@ const createTaskSchema = z.object({
 });
 
 export async function createTask(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = createTaskSchema.parse({
     title: formData.get("title"),
     description: formData.get("description") || undefined,
@@ -44,7 +44,7 @@ export async function createTask(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "task.created",
     title: `Tarefa criada: ${task.title}`,
     entityType: "task",
@@ -62,7 +62,8 @@ export async function createTask(formData: FormData) {
 const updateTaskSchema = createTaskSchema.extend({ id: z.string() });
 
 export async function updateTask(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = updateTaskSchema.parse({
     id: formData.get("id"),
     title: formData.get("title"),
@@ -97,7 +98,7 @@ export async function updateTask(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "task.updated",
     title: `Tarefa editada: ${task.title}`,
     entityType: "task",
@@ -116,7 +117,8 @@ export async function updateTask(formData: FormData) {
 }
 
 export async function updateTaskStatus(taskId: string, status: TaskStatus) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const task = await db.task.update({
     where: { id: taskId },
     data: {
@@ -125,7 +127,7 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: status === TaskStatus.DONE ? "task.completed" : "task.updated",
     title:
       status === TaskStatus.DONE
@@ -144,14 +146,14 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus) {
 }
 
 export async function toggleTaskDone(taskId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   const task = await db.task.findUniqueOrThrow({ where: { id: taskId } });
   const nextStatus = task.status === TaskStatus.DONE ? TaskStatus.TODO : TaskStatus.DONE;
   return updateTaskStatus(taskId, nextStatus);
 }
 
 export async function deleteTask(taskId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   const task = await db.task.delete({ where: { id: taskId } });
   revalidatePath("/");
   revalidatePath("/tarefas");
@@ -159,7 +161,7 @@ export async function deleteTask(taskId: string) {
 }
 
 export async function startTimer(taskId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   const running = await db.timeEntry.findFirst({
     where: { taskId, endedAt: null },
   });
@@ -179,7 +181,7 @@ export async function startTimer(taskId: string) {
 }
 
 export async function stopTimer(timeEntryId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   const existing = await db.timeEntry.findUniqueOrThrow({ where: { id: timeEntryId } });
   const endedAt = new Date();
   const durationSeconds = Math.max(
@@ -201,11 +203,11 @@ export async function stopTimer(timeEntryId: string) {
 }
 
 export async function getTaskById(taskId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   return db.task.findUniqueOrThrow({ where: { id: taskId } });
 }
 
 export async function getRunningTimer(taskId: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   return db.timeEntry.findFirst({ where: { taskId, endedAt: null } });
 }

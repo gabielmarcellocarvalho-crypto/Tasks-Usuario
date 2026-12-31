@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
@@ -9,8 +8,9 @@ import { startOfDay, endOfDay } from "@/lib/format";
 
 // GET /api/v1/tasks?status=&overdue=1&today=1&projectId=
 export async function GET(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const { searchParams } = req.nextUrl;
   const status = searchParams.get("status") as TaskStatus | null;
@@ -46,8 +46,9 @@ const createSchema = z.object({
 
 // POST /api/v1/tasks — used by Hermes to create tasks from chat commands.
 export async function POST(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const body = await req.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "task.created",
     title: `Tarefa criada via Hermes: ${task.title}`,
     entityType: "task",

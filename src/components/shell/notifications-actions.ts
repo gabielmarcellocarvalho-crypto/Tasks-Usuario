@@ -1,17 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 
 export async function markNotificationRead(id: string) {
-  await requireUser();
+  const { db } = await getContext();
   await db.notification.update({ where: { id }, data: { read: true } });
   revalidatePath("/", "layout");
 }
 
 export async function markAllNotificationsRead() {
-  await requireUser();
+  const { db } = await getContext();
   await db.notification.updateMany({ where: { read: false }, data: { read: true } });
   revalidatePath("/", "layout");
 }

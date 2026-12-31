@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
@@ -8,8 +7,9 @@ import { classifyDeadline } from "@/lib/status";
 import { DeadlineType } from "@/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const withinDays = req.nextUrl.searchParams.get("withinDays");
   const deadlines = await db.deadline.findMany({ orderBy: { dueAt: "asc" } });
@@ -37,8 +37,9 @@ const createSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
   const body = await req.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
     data: { ...parsed.data, dueAt: new Date(parsed.data.dueAt) },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "deadline.created",
     title: `Prazo criado via Hermes: ${deadline.name}`,
     entityType: "deadline",

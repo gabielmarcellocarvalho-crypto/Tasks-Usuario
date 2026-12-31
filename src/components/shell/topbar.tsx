@@ -1,13 +1,14 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { MobileNav } from "@/components/shell/mobile-nav";
-import { HermesStatusPill } from "@/components/shell/hermes-status-pill";
+import { SidebarFooter } from "@/components/shell/sidebar-footer";
 import { TopbarTitle } from "@/components/shell/topbar-title";
 import { GlobalSearch } from "@/components/shell/global-search";
 import { QuickCreate } from "@/components/shell/quick-create";
 import { NotificationsMenu } from "@/components/shell/notifications-menu";
 import { ProfileMenu } from "@/components/shell/profile-menu";
 
-export async function Topbar({ userName }: { userName: string }) {
+export async function Topbar() {
+  const { db, user, central } = await getContext();
   const notifications = await db.notification.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,
@@ -15,7 +16,7 @@ export async function Topbar({ userName }: { userName: string }) {
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-3 md:px-4">
-      <MobileNav footer={<HermesStatusPill />} />
+      <MobileNav central={central} footer={<SidebarFooter />} />
       <TopbarTitle />
 
       <div className="ml-2 flex flex-1 justify-center md:ml-6 md:justify-start">
@@ -23,14 +24,14 @@ export async function Topbar({ userName }: { userName: string }) {
       </div>
 
       <div className="flex items-center gap-1.5">
-        <QuickCreate />
+        {central ? null : <QuickCreate />}
         <NotificationsMenu
           notifications={notifications.map((n) => ({
             ...n,
             createdAt: n.createdAt.toISOString(),
           }))}
         />
-        <ProfileMenu userName={userName} />
+        <ProfileMenu userName={user.name} />
       </div>
     </header>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
 import { DeleteProjectButton } from "@/components/projects/delete-project-button";
@@ -8,6 +8,7 @@ import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default async function ProjetosPage() {
+  const { db } = await getContext({ privateOnly: true });
   const projects = await db.project.findMany({
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }],
     include: {

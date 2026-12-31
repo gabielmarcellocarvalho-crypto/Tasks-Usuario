@@ -12,6 +12,6 @@ export default defineConfig({
   datasource: {
     // Migrations need a direct connection (advisory locks don't work
     // through the pooler that DATABASE_URL points at — see .env).
-    url: process.env["DIRECT_URL"],
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });

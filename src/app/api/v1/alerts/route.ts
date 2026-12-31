@@ -7,9 +7,10 @@ import { getCriticalAlerts } from "@/lib/alerts";
 // shows, so Hermes answering "what needs my attention today?" always
 // matches what's on screen.
 export async function GET(req: NextRequest) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
-  const alerts = await getCriticalAlerts();
+  const alerts = await getCriticalAlerts(db);
   return NextResponse.json({ alerts });
 }

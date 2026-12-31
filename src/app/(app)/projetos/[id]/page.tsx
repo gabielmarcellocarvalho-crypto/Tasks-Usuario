@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
@@ -18,6 +18,7 @@ export default async function ProjectDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { db } = await getContext({ privateOnly: true });
   const { id } = await params;
 
   const project = await db.project.findUnique({

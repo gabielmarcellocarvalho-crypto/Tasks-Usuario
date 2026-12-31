@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import type { SpaceDb } from "@/lib/db";
 
 type LogActivityInput = {
   type: string;
@@ -15,13 +15,17 @@ type LogActivityInput = {
  * write path, so every module stays part of the same activity/event stream
  * instead of drifting into isolated feature silos.
  */
-export async function logActivity(input: LogActivityInput) {
+export async function logActivity(
+  { db, actor }: { db: SpaceDb; actor: string },
+  input: LogActivityInput,
+) {
   const [activity] = await Promise.all([
     db.activity.create({
       data: {
         type: input.type,
         title: input.title,
         description: input.description,
+        actor,
         entityType: input.entityType,
         entityId: input.entityId,
         projectId: input.projectId ?? undefined,

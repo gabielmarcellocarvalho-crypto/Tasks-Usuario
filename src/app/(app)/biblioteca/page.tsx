@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { CreateComponentDialog } from "@/components/library/create-component-dialog";
 import { ComponentCard } from "@/components/library/component-card";
@@ -10,6 +10,7 @@ export default async function BibliotecaPage({
 }: {
   searchParams: Promise<{ favoritos?: string; categoria?: string }>;
 }) {
+  const { db, central } = await getContext();
   const { favoritos, categoria } = await searchParams;
 
   const components = await db.component.findMany({
@@ -66,6 +67,7 @@ export default async function BibliotecaPage({
           {components.map((component) => (
             <ComponentCard
               key={component.id}
+              central={central}
               component={{
                 id: component.id,
                 name: component.name,

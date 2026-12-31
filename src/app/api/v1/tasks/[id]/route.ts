@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest, notFound } from "@/lib/api-response";
@@ -14,11 +13,12 @@ const updateSchema = z.object({
   notes: z.string().optional(),
 });
 
-export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/v1/tasks/[id]">) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/tasks/[id]">) {
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
-  const { id } = await ctx.params;
+  const { id } = await route.params;
   const body = await req.json().catch(() => null);
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
@@ -43,7 +43,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/v1/tasks/[
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: task.status === "DONE" ? "task.completed" : "task.updated",
     title: `Tarefa atualizada via Hermes: ${task.title}`,
     entityType: "task",
@@ -55,11 +55,12 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/v1/tasks/[
   return NextResponse.json({ task });
 }
 
-export async function GET(req: NextRequest, ctx: RouteContext<"/api/v1/tasks/[id]">) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+export async function GET(req: NextRequest, route: RouteContext<"/api/v1/tasks/[id]">) {
+  const ctx = await authenticateApiRequest(req);
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
-  const { id } = await ctx.params;
+  const { id } = await route.params;
   const task = await db.task.findUnique({
     where: { id },
     include: { project: { select: { id: true, name: true } }, timeEntries: true },

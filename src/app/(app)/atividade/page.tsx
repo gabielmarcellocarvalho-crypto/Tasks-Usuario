@@ -1,7 +1,8 @@
-import { db } from "@/lib/db";
+import { getContext } from "@/lib/auth";
 import { ActivityList } from "@/components/activity/activity-list";
 
 export default async function AtividadePage() {
+  const { db } = await getContext();
   const activities = await db.activity.findMany({
     orderBy: { createdAt: "desc" },
     take: 200,
@@ -19,6 +20,7 @@ export default async function AtividadePage() {
           type: a.type,
           title: a.project ? `${a.title} · ${a.project.name}` : a.title,
           description: a.description,
+          actor: a.actor,
           createdAt: a.createdAt.toISOString(),
         }))}
       />

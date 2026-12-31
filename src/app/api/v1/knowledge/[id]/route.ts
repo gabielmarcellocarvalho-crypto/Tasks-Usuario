@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest, notFound } from "@/lib/api-response";
@@ -20,11 +19,12 @@ const updateSchema = z
     message: "Envie ao menos um campo: title, content, type, tags ou projectId.",
   });
 
-export async function GET(req: NextRequest, ctx: RouteContext<"/api/v1/knowledge/[id]">) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+export async function GET(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
+  const ctx = await authenticateApiRequest(req, { central: true });
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
-  const { id } = await ctx.params;
+  const { id } = await route.params;
   const item = await db.knowledgeItem.findUnique({ where: { id } });
   if (!item) return notFound();
   return NextResponse.json({ knowledge: item });
@@ -32,11 +32,12 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/v1/knowledge
 
 // PATCH /api/v1/knowledge/:id — edits an existing document in place. Only the
 // fields sent are changed; `content` replaces the whole text.
-export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/v1/knowledge/[id]">) {
-  const client = await authenticateApiRequest(req);
-  if (!client) return unauthorized();
+export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
+  const ctx = await authenticateApiRequest(req, { central: true });
+  if (!ctx) return unauthorized();
+  const { db } = ctx;
 
-  const { id } = await ctx.params;
+  const { id } = await route.params;
   const body = await req.json().catch(() => null);
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
@@ -55,7 +56,7 @@ export async function PATCH(req: NextRequest, ctx: RouteContext<"/api/v1/knowled
     data: { ...fields, tags: tags ? JSON.stringify(tags) : undefined },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "knowledge.updated",
     title: `Documento atualizado via Hermes: ${item.title}`,
     entityType: "knowledge",

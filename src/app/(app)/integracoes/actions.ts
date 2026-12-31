@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { getContext } from "@/lib/auth";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { IntegrationStatus } from "@/generated/prisma/client";
 
@@ -18,7 +17,8 @@ const createIntegrationSchema = z.object({
 });
 
 export async function createIntegration(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = createIntegrationSchema.parse({
     name: formData.get("name"),
     category: formData.get("category") || undefined,
@@ -33,7 +33,7 @@ export async function createIntegration(formData: FormData) {
     data: { ...parsed, projectId: parsed.projectId || undefined },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "integration.created",
     title: `Integração adicionada: ${integration.name}`,
     entityType: "integration",
@@ -46,13 +46,14 @@ export async function createIntegration(formData: FormData) {
 }
 
 export async function updateIntegrationStatus(id: string, status: IntegrationStatus) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const integration = await db.integration.update({
     where: { id },
     data: { status, lastSyncAt: new Date() },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: status === "ERROR" ? "integration.error" : "integration.updated",
     title: `Integração ${integration.name}: ${status.toLowerCase()}`,
     entityType: "integration",
@@ -68,7 +69,8 @@ export async function updateIntegrationStatus(id: string, status: IntegrationSta
 const updateIntegrationSchema = createIntegrationSchema.extend({ id: z.string() });
 
 export async function updateIntegration(formData: FormData) {
-  await requireUser();
+  const ctx = await getContext({ privateOnly: true });
+  const { db } = ctx;
   const parsed = updateIntegrationSchema.parse({
     id: formData.get("id"),
     name: formData.get("name"),
@@ -93,7 +95,7 @@ export async function updateIntegration(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "integration.updated",
     title: `Integração atualizada: ${integration.name}`,
     entityType: "integration",
@@ -106,7 +108,7 @@ export async function updateIntegration(formData: FormData) {
 }
 
 export async function deleteIntegration(id: string) {
-  await requireUser();
+  const { db } = await getContext({ privateOnly: true });
   await db.integration.delete({ where: { id } });
   revalidatePath("/integracoes");
 }

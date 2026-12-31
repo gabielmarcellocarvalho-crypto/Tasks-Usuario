@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { getContext, requireUser } from "@/lib/auth";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { CENTRAL, forSpace } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { imageToDataUrl } from "@/lib/upload";
 import { ComponentKind } from "@/generated/prisma/client";
@@ -83,6 +83,8 @@ export async function createComponent(formData: FormData): Promise<ComponentActi
 }
 
 async function createComponentInner(formData: FormData) {
+  const ctx = await getContext();
+  const { db } = ctx;
   const parsed = createComponentSchema.parse(readFields(formData));
 
   const previewImage = formData.get("previewImage");
@@ -115,7 +117,7 @@ async function createComponentInner(formData: FormData) {
     },
   });
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "component.created",
     title: `Componente adicionado: ${component.name}`,
     entityType: "component",
@@ -138,6 +140,8 @@ export async function updateComponent(formData: FormData): Promise<ComponentActi
 }
 
 async function updateComponentInner(formData: FormData) {
+  const ctx = await getContext();
+  const { db } = ctx;
   const parsed = updateComponentSchema.parse({ ...readFields(formData), id: formData.get("id") });
 
   const existing = await db.component.findUniqueOrThrow({
@@ -190,7 +194,7 @@ async function updateComponentInner(formData: FormData) {
     ]);
   }
 
-  await logActivity({
+  await logActivity(ctx, {
     type: "component.updated",
     title: `Componente atualizado: ${parsed.name}`,
     entityType: "component",
@@ -201,20 +205,20 @@ async function updateComponentInner(formData: FormData) {
 }
 
 export async function toggleFavorite(id: string) {
-  await requireUser();
+  const { db } = await getContext();
   const component = await db.component.findUniqueOrThrow({ where: { id } });
   await db.component.update({ where: { id }, data: { favorite: !component.favorite } });
   revalidatePath("/biblioteca");
 }
 
 export async function deleteComponent(id: string) {
-  await requireUser();
+  const { db } = await getContext();
   await db.component.delete({ where: { id } });
   revalidatePath("/biblioteca");
 }
 
 export async function recordComponentUsage(componentId: string, projectId: string, note?: string) {
-  await requireUser();
+  const { db } = await getContext();
   const usage = await db.componentUsage.create({
     data: { componentId, projectId, note },
   });
@@ -230,9 +234,53 @@ export async function recordComponentUsage(componentId: string, projectId: strin
  * actually opened.
  */
 export async function getComponentCode(componentId: string) {
-  await requireUser();
+  const { db } = await getContext();
   return db.componentVersion.findFirst({
     where: { componentId, isCurrent: true },
     select: { code: true, language: true, version: true },
   });
+}
+
+/** Copies a component (current version) to the shared Central. */
+export async function sendComponentToCentral(id: string) {
+  const { db, actor } = await getContext({ privateOnly: true });
+  const source = await db.component.findUniqueOrThrow({
+    where: { id },
+    include: { versions: { where: { isCurrent: true }, take: 1 } },
+  });
+  const version = source.versions[0];
+
+  const central = forSpace(CENTRAL);
+  const component = await central.component.create({
+    data: {
+      name: source.name,
+      kind: source.kind,
+      category: source.category,
+      technology: source.technology,
+      tags: source.tags,
+      description: source.description,
+      origin: source.origin,
+      originUrl: source.originUrl,
+      previewUrl: source.previewUrl,
+      versions: version
+        ? {
+            create: {
+              version: "1.0",
+              code: version.code,
+              language: version.language,
+              isCurrent: true,
+            },
+          }
+        : undefined,
+    },
+  });
+  await logActivity(
+    { db: central, actor },
+    {
+      type: "component.created",
+      title: `Componente enviado para a Central: ${component.name}`,
+      entityType: "component",
+      entityId: component.id,
+    },
+  );
 }
