@@ -60,6 +60,7 @@ export default async function HermesPage() {
           <li><code className="text-foreground">GET/POST /api/v1/deadlines</code> — listar/criar prazos (Monitor)</li>
           <li><code className="text-foreground">GET/POST /api/v1/integrations</code> — listar/criar integrações</li>
           <li><code className="text-foreground">GET/POST /api/v1/knowledge</code> — listar/criar documentos (Conhecimento)</li>
+          <li><code className="text-foreground">GET/PATCH /api/v1/knowledge/:id</code> — ler/editar um documento existente (title, content, type, tags, projectId)</li>
           <li><code className="text-foreground">GET /api/v1/components</code> — biblioteca de componentes</li>
           <li><code className="text-foreground">GET /api/v1/activity</code> — timeline de atividade</li>
           <li><code className="text-foreground">GET /api/v1/alerts</code> — tudo que precisa de atenção agora</li>
