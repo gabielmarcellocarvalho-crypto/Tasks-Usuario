@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { countdownParts, formatDateFull } from "@/lib/format";
+import { countdownParts, formatDateFull, localDay, localTime } from "@/lib/format";
 import { classifyDeadline, DEADLINE_LEVEL_META } from "@/lib/status";
 import { DEADLINE_TYPE_LABEL } from "@/lib/deadline-meta";
 import type { DeadlineType } from "@/generated/prisma/client";
@@ -54,9 +54,8 @@ export function DeadlineCard({
   const meta = DEADLINE_LEVEL_META[level];
   const { expired, days, hours, minutes } = countdownParts(deadline.dueAt);
 
-  const due = new Date(deadline.dueAt);
-  const dueDate = due.toISOString().slice(0, 10);
-  const dueTime = due.toTimeString().slice(0, 5);
+  const dueDate = localDay(deadline.dueAt);
+  const dueTime = localTime(deadline.dueAt);
 
   function closeDialog(next: boolean) {
     setOpen(next);

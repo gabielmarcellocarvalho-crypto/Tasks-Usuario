@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/auth";
 import { z } from "zod";
+import { parseDueAt } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
 import { DeadlineType } from "@/generated/prisma/client";
 
@@ -35,7 +36,8 @@ export async function createDeadline(formData: FormData) {
     projectId: formData.get("projectId") || undefined,
   });
 
-  const dueAt = new Date(`${parsed.dueDate}T${parsed.dueTime || "23:59"}:00`);
+  const dueAt = parseDueAt(`${parsed.dueDate}T${parsed.dueTime || "23:59"}:00`);
+  if (!dueAt) throw new Error("Data inválida.");
 
   const deadline = await db.deadline.create({
     data: {
@@ -83,7 +85,8 @@ export async function updateDeadline(formData: FormData) {
     projectId: formData.get("projectId") || undefined,
   });
 
-  const dueAt = new Date(`${parsed.dueDate}T${parsed.dueTime || "23:59"}:00`);
+  const dueAt = parseDueAt(`${parsed.dueDate}T${parsed.dueTime || "23:59"}:00`);
+  if (!dueAt) throw new Error("Data inválida.");
 
   const deadline = await db.deadline.update({
     where: { id: parsed.id },

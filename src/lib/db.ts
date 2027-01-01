@@ -46,6 +46,7 @@ const OWNED = new Set([
   "Mandala",
   "MandalaItem",
   "MandalaReview",
+  "Board",
 ]);
 
 // Models that belong to a space through their parent.

@@ -10,7 +10,7 @@ import { ActivityList } from "@/components/activity/activity-list";
 import { ProjectStatusMenu } from "@/components/projects/project-status-menu";
 import { DeleteProjectDetailButton } from "@/components/projects/delete-project-detail-button";
 import { PROJECT_STATUS_META } from "@/lib/project-meta";
-import { formatDateFull, formatDuration, startOfDay } from "@/lib/format";
+import { dueToday, formatDateFull, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default async function ProjectDetailPage({
@@ -47,7 +47,7 @@ export default async function ProjectDetailPage({
     take: 50,
   });
 
-  const todayStart = startOfDay();
+  const { start: todayStart } = dueToday();
   const rows: TaskRowData[] = project.tasks.map((task) => ({
     id: task.id,
     title: task.title,

@@ -72,14 +72,10 @@ export function ActivityList({ items }: { items: ActivityItemDTO[] }) {
 
 function groupByDay(items: ActivityItemDTO[]): [string, ActivityItemDTO[]][] {
   const map = new Map<string, ActivityItemDTO[]>();
-  const today = new Date();
+  const today = formatDateFull(new Date());
   for (const item of items) {
-    const date = new Date(item.createdAt);
-    const isToday =
-      date.getFullYear() === today.getFullYear() &&
-      date.getMonth() === today.getMonth() &&
-      date.getDate() === today.getDate();
-    const key = isToday ? "Hoje" : formatDateFull(date);
+    const day = formatDateFull(item.createdAt);
+    const key = day === today ? "Hoje" : day;
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(item);
   }

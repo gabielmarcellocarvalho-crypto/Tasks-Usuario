@@ -1,4 +1,5 @@
 import type { SpaceDb } from "@/lib/db";
+import { dueToday } from "@/lib/format";
 import { classifyDeadline, PROJECT_STALLED_DAYS } from "@/lib/status";
 
 export type AlertLevel = "critical" | "attention" | "warning";
@@ -21,7 +22,7 @@ export async function getCriticalAlerts(db: SpaceDb): Promise<AlertItem[]> {
 
   const [overdueTasks, openDeadlines, unhealthyIntegrations, activeProjects] = await Promise.all([
     db.task.findMany({
-      where: { status: { not: "DONE" }, dueDate: { lt: now } },
+      where: { status: { not: "DONE" }, dueDate: { lt: dueToday().start } },
       orderBy: { dueDate: "asc" },
       take: 10,
       select: { id: true, title: true, dueDate: true },

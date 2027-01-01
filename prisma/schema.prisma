@@ -463,3 +463,27 @@ model MandalaReview {
   @@unique([mandalaId, month])
   @@index([space])
 }
+
+// ---------------------------------------------------------------------------
+// Brainstorming: whiteboards with mind maps and workflows
+// ---------------------------------------------------------------------------
+
+enum BoardKind {
+  MINDMAP
+  WORKFLOW
+  BLANK
+}
+
+model Board {
+  id        String    @id @default(cuid())
+  /// Owner of the row: a username. Set by forSpace() in src/lib/db.ts.
+  space     String    @default("")
+  title     String
+  kind      BoardKind @default(BLANK)
+  data      String    @default("{\"nodes\":[],\"edges\":[]}") // JSON, see src/lib/board.ts
+  version   Int       @default(1) // bumped on save, so two open tabs cannot overwrite each other
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([space])
+}

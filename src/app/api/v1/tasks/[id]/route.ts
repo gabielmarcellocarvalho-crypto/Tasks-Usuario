@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { parseDueDate } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest, notFound } from "@/lib/api-response";
@@ -23,6 +24,9 @@ export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/tasks
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
 
+  const dueDate = parsed.data.dueDate ? parseDueDate(parsed.data.dueDate) : parsed.data.dueDate;
+  if (parsed.data.dueDate && !dueDate) return badRequest("dueDate inválida. Use AAAA-MM-DD.");
+
   const existing = await db.task.findUnique({ where: { id } });
   if (!existing) return notFound();
 
@@ -32,12 +36,7 @@ export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/tasks
       title: parsed.data.title,
       status: parsed.data.status,
       priority: parsed.data.priority,
-      dueDate:
-        parsed.data.dueDate === undefined
-          ? undefined
-          : parsed.data.dueDate === null
-            ? null
-            : new Date(parsed.data.dueDate),
+      dueDate: dueDate === "" ? null : dueDate,
       notes: parsed.data.notes,
       completedAt: parsed.data.status === "DONE" ? new Date() : parsed.data.status ? null : undefined,
     },

@@ -14,6 +14,7 @@ import {
   BotMessageSquare,
   Link2,
   Target,
+  Lightbulb,
 } from "lucide-react";
 
 export type NavItem = {
@@ -27,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/metas", label: "Metas", icon: Target },
   { href: "/tarefas", label: "Tarefas", icon: ListTodo },
   { href: "/projetos", label: "Projetos", icon: FolderKanban },
+  { href: "/brainstorming", label: "Brainstorming", icon: Lightbulb },
   { href: "/monitor", label: "Monitor", icon: Radar },
   { href: "/integracoes", label: "Integrações", icon: Plug },
   { href: "/atividade", label: "Atividade", icon: Activity },

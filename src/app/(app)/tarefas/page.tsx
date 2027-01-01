@@ -1,5 +1,5 @@
 import { getContext } from "@/lib/auth";
-import { startOfDay, endOfDay } from "@/lib/format";
+import { dueToday } from "@/lib/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
@@ -13,9 +13,7 @@ export default async function TarefasPage({
 }) {
   const { db } = await getContext({ privateOnly: true });
   const { filter } = await searchParams;
-  const now = new Date();
-  const todayStart = startOfDay(now);
-  const todayEnd = endOfDay(now);
+  const { start: todayStart, end: todayEnd } = dueToday();
 
   const where =
     filter === "overdue"

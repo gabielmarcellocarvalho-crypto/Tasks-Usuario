@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { parseDueAt } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
@@ -45,8 +46,11 @@ export async function POST(req: NextRequest) {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
 
+  const dueAt = parseDueAt(parsed.data.dueAt);
+  if (!dueAt) return badRequest("dueAt inválida. Use AAAA-MM-DD ou AAAA-MM-DDTHH:mm.");
+
   const deadline = await db.deadline.create({
-    data: { ...parsed.data, dueAt: new Date(parsed.data.dueAt) },
+    data: { ...parsed.data, dueAt },
   });
 
   await logActivity(ctx, {

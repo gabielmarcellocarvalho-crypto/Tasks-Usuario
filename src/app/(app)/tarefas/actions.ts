@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/auth";
 import { z } from "zod";
+import { parseDueDate } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
 import { TaskPriority, TaskStatus } from "@/generated/prisma/client";
 
@@ -38,7 +39,7 @@ export async function createTask(formData: FormData) {
       projectId: parsed.projectId || undefined,
       priority: parsed.priority,
       status: parsed.status,
-      dueDate: parsed.dueDate ? new Date(`${parsed.dueDate}T00:00:00`) : undefined,
+      dueDate: parsed.dueDate ? parseDueDate(parsed.dueDate) : undefined,
       dueTime: parsed.dueTime,
       category: parsed.category,
     },
@@ -86,7 +87,7 @@ export async function updateTask(formData: FormData) {
       projectId: parsed.projectId || null,
       priority: parsed.priority,
       status: parsed.status,
-      dueDate: parsed.dueDate ? new Date(`${parsed.dueDate}T00:00:00`) : null,
+      dueDate: parsed.dueDate ? parseDueDate(parsed.dueDate) : null,
       dueTime: parsed.dueTime || null,
       category: parsed.category,
       completedAt:

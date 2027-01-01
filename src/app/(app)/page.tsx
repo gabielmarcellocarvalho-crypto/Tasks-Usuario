@@ -13,15 +13,14 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { CriticalAlerts } from "@/components/dashboard/critical-alerts";
 import { TaskRow, type TaskRowData } from "@/components/tasks/task-row";
 import { getCriticalAlerts } from "@/lib/alerts";
-import { startOfDay, endOfDay, formatDuration } from "@/lib/format";
+import { dueToday, startOfDay, formatDuration } from "@/lib/format";
 
 export default async function DashboardPage() {
   const { db, central } = await getContext();
   if (central) return <CentralHome />;
 
   const now = new Date();
-  const todayStart = startOfDay(now);
-  const todayEnd = endOfDay(now);
+  const { start: todayStart, end: todayEnd } = dueToday();
   const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const [
@@ -41,7 +40,7 @@ export default async function DashboardPage() {
     db.deadline.count({ where: { dueAt: { gte: now, lte: in7Days } } }),
     db.project.count({ where: { status: "ACTIVE" } }),
     db.timeEntry.findMany({
-      where: { startedAt: { gte: todayStart } },
+      where: { startedAt: { gte: startOfDay(now) } },
       select: { startedAt: true, endedAt: true, durationSeconds: true },
     }),
     db.task.findMany({

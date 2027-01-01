@@ -1,3 +1,4 @@
+import { localDay } from "@/lib/format";
 import type { GoalFrequency } from "@/generated/prisma/client";
 
 export const AREAS = 8;
@@ -37,10 +38,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const dayOf = (year: number, month: number, day: number) =>
   `${year}-${pad(month)}-${pad(day)}`;
 
-/** Today in Brazil: the server runs in UTC, where the day turns at 21h. */
-export function today(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-}
+export const today = () => localDay();
 
 export function addDays(day: string, amount: number): string {
   const date = new Date(`${day}T12:00:00Z`);

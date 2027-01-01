@@ -4,7 +4,7 @@ import { logActivity } from "@/lib/activity";
 import { authenticateApiRequest } from "@/lib/api-auth";
 import { unauthorized, badRequest } from "@/lib/api-response";
 import { TaskPriority, TaskStatus } from "@/generated/prisma/client";
-import { startOfDay, endOfDay } from "@/lib/format";
+import { dueToday, parseDueDate } from "@/lib/format";
 
 // GET /api/v1/tasks?status=&overdue=1&today=1&projectId=
 export async function GET(req: NextRequest) {
@@ -18,13 +18,13 @@ export async function GET(req: NextRequest) {
   const overdue = searchParams.get("overdue") === "1";
   const today = searchParams.get("today") === "1";
 
-  const now = new Date();
+  const { start, end } = dueToday();
   const tasks = await db.task.findMany({
     where: {
       status: status ?? undefined,
       projectId: projectId ?? undefined,
-      ...(overdue ? { dueDate: { lt: startOfDay(now) }, status: { not: "DONE" } } : {}),
-      ...(today ? { dueDate: { gte: startOfDay(now), lte: endOfDay(now) } } : {}),
+      ...(overdue ? { dueDate: { lt: start }, status: { not: "DONE" } } : {}),
+      ...(today ? { dueDate: { gte: start, lte: end } } : {}),
     },
     orderBy: [{ priority: "desc" }, { dueDate: "asc" }],
     include: { project: { select: { id: true, name: true } } },
@@ -54,6 +54,9 @@ export async function POST(req: NextRequest) {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return badRequest(parsed.error.message);
 
+  const dueDate = parsed.data.dueDate ? parseDueDate(parsed.data.dueDate) : undefined;
+  if (dueDate === null) return badRequest("dueDate inválida. Use AAAA-MM-DD.");
+
   const task = await db.task.create({
     data: {
       title: parsed.data.title,
@@ -61,7 +64,7 @@ export async function POST(req: NextRequest) {
       projectId: parsed.data.projectId,
       priority: parsed.data.priority,
       status: parsed.data.status,
-      dueDate: parsed.data.dueDate ? new Date(parsed.data.dueDate) : undefined,
+      dueDate,
       dueTime: parsed.data.dueTime,
     },
   });
