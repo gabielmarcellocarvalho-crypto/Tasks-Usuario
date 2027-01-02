@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest, notFound } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest, notFound } from "@/lib/api-response";
 import { saveCodeVersion } from "@/lib/components";
 import { componentFields } from "@/app/api/v1/components/schema";
 
@@ -10,7 +10,7 @@ const current = { versions: { where: { isCurrent: true } } };
 
 export async function GET(req: NextRequest, route: RouteContext<"/api/v1/components/[id]">) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
 
   const { id } = await route.params;
   const component = await ctx.db.component.findUnique({ where: { id }, include: current });
@@ -32,7 +32,7 @@ const updateSchema = z
 // becomes a new version; the previous one is kept.
 export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/components/[id]">) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { id } = await route.params;

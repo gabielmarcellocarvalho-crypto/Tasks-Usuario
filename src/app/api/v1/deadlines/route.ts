@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { parseDueAt } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest } from "@/lib/api-response";
 import { classifyDeadline } from "@/lib/status";
 import { DeadlineType } from "@/generated/prisma/client";
 
 export async function GET(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const withinDays = req.nextUrl.searchParams.get("withinDays");
@@ -39,7 +39,7 @@ const createSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const body = await req.json().catch(() => null);

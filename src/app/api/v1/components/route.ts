@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest } from "@/lib/api-response";
 import { componentFields } from "@/app/api/v1/components/schema";
 
 // Previews are inline images, so the list leaves them out; GET /:id has them.
 export async function GET(req: NextRequest) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const components = await db.component.findMany({
@@ -23,7 +23,7 @@ const createSchema = z.strictObject(componentFields);
 
 export async function POST(req: NextRequest) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const body = await req.json().catch(() => null);

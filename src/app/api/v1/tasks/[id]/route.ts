@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { parseDueDate } from "@/lib/format";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest, notFound } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest, notFound } from "@/lib/api-response";
 import { TaskPriority, TaskStatus } from "@/generated/prisma/client";
 
 const updateSchema = z.object({
@@ -16,7 +16,7 @@ const updateSchema = z.object({
 
 export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/tasks/[id]">) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { id } = await route.params;
@@ -56,7 +56,7 @@ export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/tasks
 
 export async function GET(req: NextRequest, route: RouteContext<"/api/v1/tasks/[id]">) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { id } = await route.params;

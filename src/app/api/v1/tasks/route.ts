@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest } from "@/lib/api-response";
 import { TaskPriority, TaskStatus } from "@/generated/prisma/client";
 import { dueToday, parseDueDate } from "@/lib/format";
 
 // GET /api/v1/tasks?status=&overdue=1&today=1&projectId=
 export async function GET(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { searchParams } = req.nextUrl;
@@ -47,7 +47,7 @@ const createSchema = z.object({
 // POST /api/v1/tasks — used by Hermes to create tasks from chat commands.
 export async function POST(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const body = await req.json().catch(() => null);

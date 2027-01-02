@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized, badRequest, notFound } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
+import { badRequest, notFound } from "@/lib/api-response";
 import { currentType } from "@/lib/knowledge-meta";
 import { KnowledgeType } from "@/generated/prisma/client";
 
@@ -21,7 +21,7 @@ const updateSchema = z
 
 export async function GET(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { id } = await route.params;
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest, route: RouteContext<"/api/v1/knowled
 // fields sent are changed; `content` replaces the whole text.
 export async function PATCH(req: NextRequest, route: RouteContext<"/api/v1/knowledge/[id]">) {
   const ctx = await authenticateApiRequest(req, { central: "always" });
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const { id } = await route.params;

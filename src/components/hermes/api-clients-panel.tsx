@@ -132,6 +132,28 @@ export function ApiClientsPanel({ clients }: { clients: ApiClientDTO[] }) {
 
 function TokenReveal({ token }: { token: string }) {
   const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [testing, startTest] = useTransition();
+
+  // The same call an agent makes, from this browser, with this very token.
+  function test() {
+    startTest(async () => {
+      try {
+        const response = await fetch("/api/v1/projects", {
+          headers: { Authorization: `Bearer ${token}` },
+          credentials: "omit",
+        });
+        const body = response.ok ? null : ((await response.json()) as { message?: string });
+        setResult(
+          response.ok
+            ? { ok: true, text: "Funcionou. O painel aceita esta chave." }
+            : { ok: false, text: body?.message ?? `Recusada (erro ${response.status}).` },
+        );
+      } catch {
+        setResult({ ok: false, text: "Não foi possível testar. Tente de novo." });
+      }
+    });
+  }
 
   async function copy() {
     await navigator.clipboard.writeText(token);
@@ -152,6 +174,19 @@ function TokenReveal({ token }: { token: string }) {
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
           {copied ? "Copiado" : "Copiar"}
         </Button>
+      </div>
+      <div className="flex items-center gap-3">
+        <Button size="sm" variant="outline" disabled={testing} onClick={test}>
+          {testing ? "Testando…" : "Testar chave"}
+        </Button>
+        {result ? (
+          <p
+            role="status"
+            className={result.ok ? "text-sm text-status-success" : "text-sm text-destructive"}
+          >
+            {result.text}
+          </p>
+        ) : null}
       </div>
     </div>
   );

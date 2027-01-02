@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
 import { getCriticalAlerts } from "@/lib/alerts";
 
 // GET /api/v1/alerts — the same "what needs attention" feed the dashboard
@@ -8,7 +7,7 @@ import { getCriticalAlerts } from "@/lib/alerts";
 // matches what's on screen.
 export async function GET(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const alerts = await getCriticalAlerts(db);

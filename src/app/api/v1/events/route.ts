@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authenticateApiRequest } from "@/lib/api-auth";
-import { unauthorized } from "@/lib/api-response";
+import { apiUnauthorized, authenticateApiRequest } from "@/lib/api-auth";
 
 // GET /api/v1/events?since=<ISO timestamp>
 // Hermes polls this to drive webhook-style notifications (deadline.expiring,
@@ -8,7 +7,7 @@ import { unauthorized } from "@/lib/api-response";
 // so repeated polls don't replay the same ones.
 export async function GET(req: NextRequest) {
   const ctx = await authenticateApiRequest(req);
-  if (!ctx) return unauthorized();
+  if (!ctx) return apiUnauthorized(req);
   const { db } = ctx;
 
   const since = req.nextUrl.searchParams.get("since");
